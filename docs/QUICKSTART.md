@@ -1,6 +1,6 @@
 # Quickstart
 
-AI Workstation Open Source Intelligence `v0.3.2` is the published
+AI Workstation Open Source Intelligence `v0.3.3` is the published
 complete-Plugin pre-release: one user-facing Skill plus nine anonymous,
 read-only Hosted MCP tools.
 
@@ -48,7 +48,7 @@ Add the version-pinned repository marketplace:
 ```bash
 codex plugin marketplace add \
   zxhwolfe-dev/aiworkstation-open-source-intelligence \
-  --ref v0.3.2
+  --ref v0.3.3
 codex plugin marketplace list
 ```
 
@@ -66,7 +66,7 @@ on the same Codex host share the installed Plugin configuration. See the
 official [Plugin packaging documentation](https://developers.openai.com/plugins/build/plugins).
 
 The immutable `v0.3.0` Marketplace entry is Skills-only. Users intentionally
-pinned to that tag must either upgrade to `v0.3.2` or add the
+pinned to that tag must either upgrade to `v0.3.3` or add the
 production Hosted MCP manually:
 
 ```toml
@@ -117,7 +117,7 @@ integration development:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install \
-  "aiworkstation-open-source-intelligence[mcp]==0.3.2"
+  "aiworkstation-open-source-intelligence[mcp]==0.3.3"
 ```
 
 Inspect or call the deterministic offline provider:

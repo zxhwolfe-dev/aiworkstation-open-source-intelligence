@@ -3,9 +3,12 @@ from __future__ import annotations
 import unittest
 from typing import Any, Mapping
 
-from aiworkstation_osi.errors import ProviderUnavailableError, UpstreamContractError
-from aiworkstation_osi.errors import ProviderOverloadedError
-from aiworkstation_osi.http_provider import JsonResponse, PUBLIC_API_PREFIX
+from aiworkstation_osi.errors import (
+    ProviderOverloadedError,
+    ProviderUnavailableError,
+    UpstreamContractError,
+)
+from aiworkstation_osi.http_provider import PUBLIC_API_PREFIX, JsonResponse
 from aiworkstation_osi.selector_task_transport import SelectorTaskJsonTransport
 
 

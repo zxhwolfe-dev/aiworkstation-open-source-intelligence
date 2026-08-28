@@ -3,7 +3,13 @@ from __future__ import annotations
 import json
 import unittest
 
-from aiworkstation_osi.contracts import Evidence, Recommendation, Risk, ToolResult, VerifiedFact
+from aiworkstation_osi.contracts import (
+    Evidence,
+    Recommendation,
+    Risk,
+    ToolResult,
+    VerifiedFact,
+)
 
 
 class ToolResultContractTests(unittest.TestCase):

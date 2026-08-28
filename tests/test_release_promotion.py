@@ -266,12 +266,15 @@ class ReleasePromotionTests(unittest.TestCase):
                     {"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()} for name, data in entries.items()
                 ],
             }
-            if manifest_overrides: manifest.update(manifest_overrides)
+            if manifest_overrides:
+                manifest.update(manifest_overrides)
             stream = io.BytesIO()
             with zipfile.ZipFile(stream, "w") as archive:
                 archive.writestr("BUNDLE-MANIFEST.json", json.dumps(manifest))
-                if duplicate_manifest: archive.writestr("BUNDLE-MANIFEST.json", json.dumps(manifest))
-                for name, data in entries.items(): archive.writestr(name, data)
+                if duplicate_manifest:
+                    archive.writestr("BUNDLE-MANIFEST.json", json.dumps(manifest))
+                for name, data in entries.items():
+                    archive.writestr(name, data)
             return stream.getvalue()
 
         def report(archive):
@@ -300,7 +303,8 @@ class ReleasePromotionTests(unittest.TestCase):
         with self.assertRaises(ReleasePromotionError):
             validate_bundle_report(report(duplicate), expected_name="aiworkstation-open-source-intelligence", expected_version="0.3.0", expected_archive_name="skills.zip", archive_bytes=duplicate)
         missing_manifest = io.BytesIO()
-        with zipfile.ZipFile(missing_manifest, "w") as archive: archive.writestr("file.txt", b"x")
+        with zipfile.ZipFile(missing_manifest, "w") as archive:
+            archive.writestr("file.txt", b"x")
         with self.assertRaises(ReleasePromotionError):
             validate_bundle_report(report(missing_manifest.getvalue()), expected_name="aiworkstation-open-source-intelligence", expected_version="0.3.0", expected_archive_name="skills.zip", archive_bytes=missing_manifest.getvalue())
 

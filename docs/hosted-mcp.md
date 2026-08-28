@@ -179,7 +179,7 @@ Build an exact candidate image:
 ```bash
 docker build \
   --build-arg OSI_IMAGE_COMMIT="$(git rev-parse HEAD)" \
-  -t aiworkstation-osi-mcp:0.3.2 .
+  -t aiworkstation-osi-mcp:0.3.3 .
 ```
 
 Validate the public-hosted example:

@@ -15,7 +15,7 @@ Install the published, version-pinned Plugin:
 ```bash
 codex plugin marketplace add \
   zxhwolfe-dev/aiworkstation-open-source-intelligence \
-  --ref v0.3.2
+  --ref v0.3.3
 codex plugin marketplace list
 ```
 
@@ -25,7 +25,7 @@ separate global MCP entry is required. Restart the client and confirm the nine
 tools with `codex mcp list` or `/mcp`.
 
 The published `v0.3.0` tag remains the immutable Skills-only artifact. Use
-`v0.3.2` for the current complete released Plugin and `main` only for reviewed
+`v0.3.3` for the current complete released Plugin and `main` only for reviewed
 development candidates.
 
 ## 1b. Manual Hosted MCP fallback

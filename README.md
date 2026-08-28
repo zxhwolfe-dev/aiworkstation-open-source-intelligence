@@ -173,7 +173,7 @@ This is intentionally request-based rather than token-based because the nine dat
 
 ## Use it now
 
-The published `v0.3.2` Plugin packages the unified Skill and the production
+The published `v0.3.3` Plugin packages the unified Skill and the production
 Hosted MCP configuration together. Codex and the ChatGPT desktop Codex host can
 install both from one version-pinned marketplace entry. The public ChatGPT
 directory listing is still pending review. Today:
@@ -185,13 +185,13 @@ directory listing is still pending review. Today:
 
 ```bash
 python -m pip install \
-  "aiworkstation-open-source-intelligence[mcp]==0.3.2"
+  "aiworkstation-open-source-intelligence[mcp]==0.3.3"
 ```
 
 See the [Quickstart](docs/QUICKSTART.md) for exact ChatGPT, Codex and Python
-steps and the [v0.3.2 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.2)
+steps and the [v0.3.3 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.3)
 for signed-off assets and checksums. The immutable `v0.3.0` archive remains the
-earlier Skills-only artifact; the complete Plugin uses the current `v0.3.2` patch
+earlier Skills-only artifact; the complete Plugin uses the current `v0.3.3` patch
 identity rather than replacing it.
 
 ## Local development

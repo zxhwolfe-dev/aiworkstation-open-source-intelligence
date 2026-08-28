@@ -47,13 +47,13 @@ class CurrentDocumentationTests(unittest.TestCase):
         content = (self.ROOT / "docs/QUICKSTART.md").read_text(encoding="utf-8")
         self.assertIn("https://mcp.aiworkstation.cn/mcp", content)
         self.assertIn("Authentication: No Authentication", content)
-        self.assertIn("aiworkstation-open-source-intelligence[mcp]==0.3.2", content)
+        self.assertIn("aiworkstation-open-source-intelligence[mcp]==0.3.3", content)
         self.assertIn("codex plugin marketplace add", content)
         self.assertIn("get_radar_overview", content)
         self.assertIn("browse_radar_projects", content)
         self.assertIn("browse_radar_skills", content)
         self.assertIn("single install includes both", content)
-        self.assertIn("--ref v0.3.2", content)
+        self.assertIn("--ref v0.3.3", content)
 
     def test_current_package_documents_one_install_without_rewriting_v030(self) -> None:
         manifest = (self.ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")

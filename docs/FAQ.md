@@ -131,10 +131,10 @@ separate remaining steps.
 
 - ChatGPT web: create a **No Authentication** developer-mode app for the Hosted
   MCP URL.
-- Codex / ChatGPT desktop: install the repository Plugin at `v0.3.2` once; its
+- Codex / ChatGPT desktop: install the repository Plugin at `v0.3.3` once; its
   `.mcp.json` includes the Hosted URL. The immutable `v0.3.0` tag remains
   Skills-only, so pinned users must upgrade or add the URL manually.
 - Python: install
-  `aiworkstation-open-source-intelligence[mcp]==0.3.2`.
+  `aiworkstation-open-source-intelligence[mcp]==0.3.3`.
 
 See [`QUICKSTART.md`](QUICKSTART.md) for exact steps.

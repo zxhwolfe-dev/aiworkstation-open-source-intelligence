@@ -225,7 +225,7 @@ osi-mcp-http --check-config
 Build the exact candidate container:
 
 ```bash
-docker build --build-arg OSI_IMAGE_COMMIT="$(git rev-parse HEAD)" -t aiworkstation-osi-mcp:0.3.2 .
+docker build --build-arg OSI_IMAGE_COMMIT="$(git rev-parse HEAD)" -t aiworkstation-osi-mcp:0.3.3 .
 docker compose -f compose.public-hosted.example.yml config
 ```
 

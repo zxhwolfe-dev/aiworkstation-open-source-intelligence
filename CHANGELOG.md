@@ -4,6 +4,30 @@ All notable pre-release changes are recorded here. Dates refer to repository cha
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-08-29
+
+### Changed
+
+- Tightened the unified Skill's evidence workflow so one valid selector result
+  is preserved, candidate-specific selector retries cannot be used to fill
+  evidence gaps, and every shortlisted project receives exactly one facts and
+  one License evidence check before synthesis.
+- Preserved alternative preferences such as low-code or no-code as separate
+  preferred constraints instead of collapsing the user's acceptable options.
+- Required final reports to cite the dedicated License check record and its
+  observation time even when direct License evidence remains `unknown`.
+
+### Fixed
+
+- Rejected unsupported or ambiguous required constraints at the local MCP
+  boundary with `INVALID_INPUT`, while retaining the canonical
+  `id`/`value`/`polarity` contract and preventing semantic duplicates from
+  reaching the Radar selector.
+- Clarified that summaries, directory projections and mutable README references
+  remain `partial` unless the returned project evidence directly verifies the
+  claim, and that missing hard-condition evidence must remain an explicit
+  near-match blocker.
+
 ## [0.3.2] - 2026-08-28
 
 ### Changed

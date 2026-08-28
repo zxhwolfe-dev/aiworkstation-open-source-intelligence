@@ -48,10 +48,12 @@ Image:   sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48
 - [x] Prepare the `v0.3.1` complete Plugin with bundled Hosted MCP configuration
 - [x] Prepare `v0.3.2` hard-constraint revalidation, evidence-aware comparison,
   deterministic fallback discovery and stricter public probes
+- [x] Prepare `v0.3.3` canonical constraint validation, preference-alternative
+  preservation and stricter Skill evidence/citation discipline
 - [x] Merge the complete-Plugin candidate through PR #26 at
   `6f53bb68536add061afde8ccd8ee5b7b1eb31671`
 - [x] Align directory copy, starter prompts and required square Plugin assets
-- [ ] Run a clean external installation of the exact `v0.3.2` candidate
+- [ ] Run a clean external installation of the exact `v0.3.3` candidate
 - [ ] Run Wave A with three invited testers
 - [x] Record the first privacy-minimized production error, latency and 429 baseline
 - [x] Apply bounded Docker log rotation without changing the deployed `v0.3.0`

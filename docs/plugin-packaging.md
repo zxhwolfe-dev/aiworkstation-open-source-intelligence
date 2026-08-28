@@ -9,8 +9,9 @@ embedded in the archive.
 
 The published `v0.3.0` archive is an immutable historical Skills-only artifact.
 The complete package was introduced in `v0.3.1`; the current evidence and
-constraint-verification fixes use the `v0.3.2` patch identity. Neither release
-rebuilds or replaces `v0.3.0`.
+constraint-verification fixes use the `v0.3.2` patch identity. The workflow and
+constraint-contract corrections use `v0.3.3`; none of these releases rebuilds
+or replaces `v0.3.0`.
 
 Package identity is read from `.codex-plugin/plugin.json`; its version must equal
 the Python runtime, wheel metadata and Changelog. The repository marketplace
