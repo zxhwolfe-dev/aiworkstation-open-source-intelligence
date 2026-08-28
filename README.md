@@ -160,16 +160,15 @@ This is intentionally request-based rather than token-based because the nine dat
 
 ## Use it now
 
-The repository Plugin now packages the unified Skill and the production Hosted
-MCP configuration together. After this change reaches `main`, Codex and the
-ChatGPT desktop Codex host can install both from one marketplace entry. The
-public ChatGPT directory listing is still pending review. Today:
+The published `v0.3.1` Plugin packages the unified Skill and the production
+Hosted MCP configuration together. Codex and the ChatGPT desktop Codex host can
+install both from one version-pinned marketplace entry. The public ChatGPT
+directory listing is still pending review. Today:
 
 - Codex / ChatGPT desktop users can install the complete repository Plugin;
 - ChatGPT web users can register `https://mcp.aiworkstation.cn/mcp` as a
   **No Authentication** developer-mode app while the public listing is pending;
-- after `v0.3.1` is published, Python users can install the matching CLI/MCP
-  package with:
+- Python users can install the matching CLI/MCP package from PyPI with:
 
 ```bash
 python -m pip install \
@@ -177,8 +176,10 @@ python -m pip install \
 ```
 
 See the [Quickstart](docs/QUICKSTART.md) for exact ChatGPT, Codex and Python
-steps. The immutable `v0.3.0` archive remains the earlier Skills-only artifact;
-the complete Plugin uses the `v0.3.1` patch identity rather than replacing it.
+steps and the [v0.3.1 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.1)
+for signed-off assets and checksums. The immutable `v0.3.0` archive remains the
+earlier Skills-only artifact; the complete Plugin uses the `v0.3.1` patch
+identity rather than replacing it.
 
 ## Local development
 

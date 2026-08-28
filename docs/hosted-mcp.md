@@ -24,20 +24,24 @@ no Premium, checkout, credits or server-model tool
 The host model performs reasoning. AI Workstation serves public Radar
 data/evidence, and requirement selection keeps `use_model=false`.
 
-The `v0.3.0` production deployment was verified on 2026-08-11 with:
+The current `v0.3.1` production deployment was verified on 2026-08-28 with:
 
 ```text
 source/runtime commit:
-7b92e463a1da567afd5d1310601afdf1c6674646
+12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0
 
 GHCR digest:
-sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
+sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4
 ```
 
 The deployed container reported healthy with zero restarts at validation time.
 English and Chinese remote smoke tests, nine-tool discovery, a real search,
 runtime/OCI identity, gateway policy, Host rejection and loopback isolation all
 passed. This is a deployment record, not a perpetual uptime guarantee.
+
+The previous `v0.3.0` image digest
+`sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849`
+and its exact Compose files remain the tested rollback target.
 
 ## Production topology
 

@@ -322,11 +322,10 @@ validation plan with the highest-risk integration tests.
 - license output is technical evidence, not legal advice;
 - publisher links are navigation metadata, not evidence or ranking signals.
 
-## Historical production notes
+## Current production and release evidence
 
-These statements describe the deployed `v0.3.0` baseline. They are not evidence
-for the next Plugin candidate and must be replaced with candidate-bound release
-notes before submission.
+These statements describe the deployed and published `v0.3.1` candidate bound
+to commit `12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0`.
 
 - one unified evidence-backed Skill;
 - nine live read-only Radar tools;
@@ -336,19 +335,21 @@ notes before submission.
 - official AI Workstation/Radar/repository resources in MCP results;
 - anonymous gateway abuse controls;
 - Apache-2.0 public distribution.
-- production `v0.3.0` Hosted MCP deployed from commit
-  `7b92e463a1da567afd5d1310601afdf1c6674646`;
-- historical English and Chinese hosted-public remote smoke passed with exact
-  nine-tool discovery and real search for that production identity.
+- production `v0.3.1` Hosted MCP deployed from the candidate commit above with
+  GHCR digest `sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`;
+- English and Chinese hosted-public remote smoke passed with exact nine-tool
+  discovery, gateway policy validation and real search for that identity;
+- GitHub Pre-release, six checksum-bound assets, PyPI wheel/sdist and the GHCR
+  image were promoted by release workflow `33140748390`.
 
 ## Submission checklist
 
 - [ ] `api.apps.write` and `api.apps.read` confirmed for the submitting organization
 - [ ] Final publisher/developer verification complete
 - [ ] Logo uploaded and reviewed
-- [ ] Website and Radar URLs pass a fresh unauthenticated external check
-- [ ] Hosted MCP passes fresh candidate-bound English and Chinese remote smoke
-- [ ] Privacy and Terms URLs pass a fresh unauthenticated external check
+- [x] Website and Radar URLs pass a fresh unauthenticated external check
+- [x] Hosted MCP passes fresh candidate-bound English and Chinese remote smoke
+- [x] Privacy and Terms URLs pass a fresh unauthenticated external check
 - [x] Plugin package contains exactly one active Skill, its `agents/openai.yaml`, and the reviewed Hosted MCP configuration
 - [ ] Five positive and at least three negative cases reproduced in a clean installation
 - [x] Server-model/OAuth/Premium paths are not exposed by the release
@@ -357,23 +358,17 @@ notes before submission.
 - [x] Submission pack uses the real Universal production MCP endpoint
 - [ ] Scanned metadata snapshot matches all nine deployed tool contracts and annotations
 - [ ] Test prompts and actual responses attached for both supported locales
-- [ ] Release notes match the exact candidate submitted for review
+- [x] Release notes match the exact released candidate
 - [ ] MCP domain challenge completed with the portal-generated token
 - [ ] Country/region availability selected
 - [ ] Submission created, scan output reviewed, and review requested
 
-The 2026-08-28 validation environment received a streaming HTTP response from
-the MCP origin, but timed out while connecting to the Website, Radar, Privacy
-and Terms pages. This does not prove those pages are unavailable globally, but
-it does invalidate any fresh-availability claim. Recheck them from an external
-review network and retain the timestamped result before submission.
-
-In the same audit, Hosted MCP discovery returned exactly nine tools with the
-reviewed read-only annotations, and the direct English/Chinese Radar browse
-probes passed. A requirement search and the selector-backed contract capture
-then returned a retryable provider-unavailable result on the initial attempt and
-one bounded retry. Treat all selector-dependent review prompts as blocked until
-a fresh candidate-bound search and bilingual contract capture pass. The deployed
-server also identifies the historical `v0.3.0` production commit, not the next
-candidate; this identity mismatch is expected before deployment but is not
-acceptable submission evidence.
+On 2026-08-28, fresh external checks returned `200` for the English/Chinese
+Website, Radar, Hosted Privacy and Terms pages. After one earlier retryable
+provider outage, the same candidate's bounded workflow rerun passed bilingual
+probes, contract capture, validation, replay and forbidden-key scanning. The
+deployed server now identifies the exact `v0.3.1` commit, and fresh English and
+Chinese hosted-public checks passed nine-tool discovery, annotations, gateway
+policy and real search. Retain these timestamps and rerun the portal's own MCP
+scan immediately before submission because public availability is not a
+perpetual guarantee.

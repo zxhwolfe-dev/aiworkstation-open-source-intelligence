@@ -66,7 +66,7 @@ Create a 1280×640 social-preview image with:
 The reviewed candidate is [`assets/social-preview.png`](../assets/social-preview.png).
 It is committed for review but must still be uploaded manually in repository
 Settings → General → Social preview. Uploading it is separate from publishing
-the immutable `v0.3.0` runtime or the not-yet-published `v0.3.1` package.
+the immutable `v0.3.0` archive or the published `v0.3.1` package/runtime.
 
 ## README language surface
 
@@ -147,7 +147,7 @@ SHA; a new run cannot use a later or unrelated commit to resume an old Release.
 The temporary Actions artifact uses `overwrite: true` only to make a rerun of
 the validated PyPI job safe; GitHub Release assets are never overwritten.
 
-## Before clicking Publish
+## v0.3.1 publication record
 
 Configure the PyPI Trusted Publisher for this repository and
 `.github/workflows/release.yml` (environment `pypi`) before running the
@@ -158,39 +158,41 @@ environment `pypi`. Configure a required reviewer on the `pypi` GitHub
 environment for production release control.
 
 - [ ] Cohort 1 critical/high feedback triaged
-- [ ] release candidate CI 3.10/3.11/3.12 green
-- [ ] bilingual live validation green
-- [ ] current-commit Codex acceptance green
-- [ ] public artifact privacy review green
-- [ ] README links checked
-- [ ] Apache-2.0 and Terms reviewed by publisher
-- [ ] GitHub About / Topics set
+- [x] release candidate CI 3.10/3.11/3.12 green
+- [x] bilingual live validation green
+- [x] current-commit Codex acceptance green
+- [x] public artifact forbidden-key/privacy scan green
+- [x] README links checked
+- [ ] Apache-2.0 and Terms final human review recorded
+- [x] GitHub About / Topics set
 - [ ] Social preview uploaded
-- [ ] release notes match actual functionality
-- [ ] release is marked pre-release
+- [x] release notes match actual functionality
+- [x] release is marked pre-release
 
-## Next complete-Plugin patch release
+## Published complete-Plugin patch release
 
-The repository now contains a complete one-Skill + Hosted MCP Plugin candidate
-with version `0.3.1`. It is a new package identity because the published
-`v0.3.0` archive is immutable; it must never be rebuilt in place.
+The complete one-Skill + Hosted MCP Plugin was published as `v0.3.1`. It is a
+new package identity because the published `v0.3.0` archive is immutable and
+was not rebuilt in place.
 
-Do not run this workflow until PR #26 is merged to `main`, the live policy copy
-has been approved by the publisher, and the required Alpha/platform gates are
-complete. Then dispatch the guarded `github-release` workflow with:
+The guarded `github-release` workflow ran with:
 
 ```text
 Tag: v0.3.1
-Commit: the full 40-character SHA of the merged `main` candidate
+Commit: 12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0
 Title: v0.3.1 — AI Open Source Intelligence complete Plugin
 Pre-release: Yes (the product remains Alpha)
 ```
 
-The workflow must build the exact commit, create the GitHub Release and all
-assets, promote the same wheel/sdist to PyPI with Trusted Publishing, and push
-the exact commit-addressed GHCR image. Publishing the complete Plugin does not
-require redeploying the already verified v0.3.0 Hosted runtime. A runtime
-change requires a separate candidate-bound deployment and rollback review.
+Workflow run:
+<https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/actions/runs/33140748390>
+
+The workflow built the exact commit, created the GitHub Release and six assets,
+promoted the same wheel/sdist to PyPI with Trusted Publishing, and pushed the
+exact commit-addressed GHCR image. That GHCR image was deployed separately with
+digest `sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`;
+candidate-bound Hosted validation passed and the previous `v0.3.0` image remains
+available for rollback.
 
 ## After publishing
 
@@ -198,4 +200,6 @@ change requires a separate candidate-bound deployment and rollback review.
 - update the product website with the release link;
 - share one concrete use case rather than a generic “we launched an MCP” announcement;
 - monitor Issue templates for installation/evidence regressions;
-- describe Hosted status from exact deployment evidence, not package publication alone; for `v0.3.0`, production deployment and post-cutover validation completed separately on 2026-08-11.
+- describe Hosted status from exact deployment evidence, not package
+  publication alone; for `v0.3.1`, production deployment and post-cutover
+  validation completed separately on 2026-08-28.

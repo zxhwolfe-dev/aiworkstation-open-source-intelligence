@@ -117,7 +117,7 @@ trademarks.
 
 ## Is the Hosted MCP deployed?
 
-Yes. `v0.3.0` is deployed at the canonical HTTPS endpoint in anonymous,
+Yes. `v0.3.1` is deployed at the canonical HTTPS endpoint in anonymous,
 read-only, data-only mode. The container remains on host loopback behind an
 Nginx/TLS gateway with request-body, connection and per-IP request controls.
 The endpoint has no OAuth, Premium or server-model path in this release.
@@ -131,10 +131,9 @@ separate remaining steps.
 
 - ChatGPT web: create a **No Authentication** developer-mode app for the Hosted
   MCP URL.
-- Codex / ChatGPT desktop: after the complete-package change reaches `main`,
-  install the repository Plugin once; its `.mcp.json` includes the Hosted URL.
-  The immutable `v0.3.0` tag remains Skills-only, so pinned users must upgrade
-  to `v0.3.1` or add the URL manually.
+- Codex / ChatGPT desktop: install the repository Plugin at `v0.3.1` once; its
+  `.mcp.json` includes the Hosted URL. The immutable `v0.3.0` tag remains
+  Skills-only, so pinned users must upgrade or add the URL manually.
 - Python: install
   `aiworkstation-open-source-intelligence[mcp]==0.3.1`.
 

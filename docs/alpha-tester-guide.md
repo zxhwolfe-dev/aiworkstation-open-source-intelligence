@@ -63,7 +63,7 @@ For local developer validation, also use Python 3.12, a fresh virtual
 environment and a disposable working directory.
 
 Hosted-only testers do not need Python. Local developer testers should install
-the `v0.3.1` package in a fresh environment after it is published:
+the published `v0.3.1` package in a fresh environment:
 
 ```bash
 python -m venv .venv

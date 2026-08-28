@@ -53,7 +53,7 @@ class CurrentDocumentationTests(unittest.TestCase):
         self.assertIn("browse_radar_projects", content)
         self.assertIn("browse_radar_skills", content)
         self.assertIn("single install includes both", content)
-        self.assertIn("--ref main", content)
+        self.assertIn("--ref v0.3.1", content)
 
     def test_current_package_documents_one_install_without_rewriting_v030(self) -> None:
         manifest = (self.ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
@@ -67,7 +67,7 @@ class CurrentDocumentationTests(unittest.TestCase):
     def test_current_docs_distinguish_hosted_runtime_from_directory_approval(self) -> None:
         faq = (self.ROOT / "docs/FAQ.md").read_text(encoding="utf-8")
         submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(encoding="utf-8")
-        self.assertIn("Yes. `v0.3.0` is deployed", faq)
+        self.assertIn("Yes. `v0.3.1` is deployed", faq)
         self.assertIn("not yet submitted or approved", submission)
 
     def test_submission_pack_tracks_current_official_skill_and_review_contract(self) -> None:
@@ -119,30 +119,31 @@ class CurrentDocumentationTests(unittest.TestCase):
         self.assertIn("5/5` in English and `5/5` in", baseline)
         self.assertIn("Assign a named incident and rollback owner", baseline)
 
-    def test_candidate_docs_record_pr26_without_treating_merge_as_release_authority(self) -> None:
+    def test_release_docs_bind_pr26_milestone_to_exact_published_identity(self) -> None:
         checklist = (self.ROOT / "docs/external-alpha-checklist.md").read_text(
             encoding="utf-8"
         )
         self.assertIn("6f53bb68536add061afde8ccd8ee5b7b1eb31671", checklist)
-        self.assertIn("exact `origin/main` SHA", checklist)
-        self.assertRegex(checklist, r"does\s+not authorize publication")
-        self.assertIn("historical evidence, not evidence for the next", checklist)
+        self.assertIn("12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0", checklist)
+        self.assertIn("33140748390", checklist)
+        self.assertIn("exact released SHA", checklist)
+        self.assertIn("PUBLIC DIRECTORY SUBMISSION STILL PENDING", checklist)
         self.assertNotIn("release/publishing/deployment evidence is complete", checklist)
 
-    def test_submission_pack_does_not_overclaim_fresh_public_availability(self) -> None:
+    def test_submission_pack_records_fresh_release_evidence_without_approval_claim(self) -> None:
         submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(
             encoding="utf-8"
         )
-        self.assertIn("Historical production notes", submission)
-        self.assertIn("timed out while connecting", submission)
-        self.assertIn("selector-dependent review prompts as blocked", submission)
-        self.assertIn("not the next", submission)
+        self.assertIn("Current production and release evidence", submission)
+        self.assertIn("fresh external checks returned `200`", submission)
+        self.assertIn("workflow `33140748390`", submission)
+        self.assertIn("not yet submitted or approved", submission)
         self.assertIn(
-            "- [ ] Website and Radar URLs pass a fresh unauthenticated external check",
+            "- [x] Website and Radar URLs pass a fresh unauthenticated external check",
             submission,
         )
         self.assertIn(
-            "- [ ] Hosted MCP passes fresh candidate-bound English and Chinese remote smoke",
+            "- [x] Hosted MCP passes fresh candidate-bound English and Chinese remote smoke",
             submission,
         )
 

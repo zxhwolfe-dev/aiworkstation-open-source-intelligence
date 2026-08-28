@@ -1,8 +1,8 @@
 # Quickstart
 
-AI Workstation Open Source Intelligence `v0.3.1` is the complete-Plugin patch
-candidate: one user-facing Skill plus nine anonymous, read-only Hosted MCP
-tools.
+AI Workstation Open Source Intelligence `v0.3.1` is the published
+complete-Plugin pre-release: one user-facing Skill plus nine anonymous,
+read-only Hosted MCP tools.
 
 The repository Plugin now bundles the Skill and the Hosted MCP connection in a
 single package for Codex and the ChatGPT desktop Codex host. The immutable
@@ -43,12 +43,12 @@ ChatGPT web after directory approval.
 
 ## Complete Plugin in Codex / ChatGPT desktop
 
-After this packaging change reaches `main`, add the repository marketplace:
+Add the version-pinned repository marketplace:
 
 ```bash
 codex plugin marketplace add \
   zxhwolfe-dev/aiworkstation-open-source-intelligence \
-  --ref main
+  --ref v0.3.1
 codex plugin marketplace list
 ```
 
@@ -110,8 +110,8 @@ Premium tool.
 
 ## Python / CLI installation
 
-After `v0.3.1` is published, use the matching package for scripting, local MCP
-hosting or integration development:
+Use the matching published package for scripting, local MCP hosting or
+integration development:
 
 ```bash
 python -m venv .venv

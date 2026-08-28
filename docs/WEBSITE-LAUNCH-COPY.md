@@ -59,8 +59,10 @@ General AI models can reason about software, but project status and evidence cha
 
 **Unified Skill** — one portable research, comparison and stack-planning workflow.
 **Hosted MCP** — nine anonymous read-only Radar tools at `https://mcp.aiworkstation.cn/mcp`.
-**Local MCP / CLI** — published Python package for development, scripts and self-hosted integration.
+**Local MCP / CLI** — published `v0.3.1` Python package for development, scripts and self-hosted integration: [PyPI](https://pypi.org/project/aiworkstation-open-source-intelligence/0.3.1/).
 **Public plugin** — combined one-install directory listing is pending platform review.
+
+Release notes and immutable assets: [GitHub Release v0.3.1](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.1).
 
 ### Important boundary
 
@@ -152,8 +154,10 @@ AI Open Source Intelligence — 开源 AI 项目研究、对比与技术选型
 
 **统一 Skill** — 一个研究、对比和技术栈规划工作流。
 **Hosted MCP** — `https://mcp.aiworkstation.cn/mcp` 提供 9 个匿名只读 Radar 工具。
-**本地 MCP / CLI** — 已发布 Python 包，适合开发、脚本和自托管集成。
+**本地 MCP / CLI** — 已发布 `v0.3.1` Python 包，适合开发、脚本和自托管集成：[PyPI](https://pypi.org/project/aiworkstation-open-source-intelligence/0.3.1/)。
 **公共插件** — Skill + Hosted MCP 的一次安装目录版本仍在等待平台审核。
+
+版本说明和不可变构建产物：[GitHub Release v0.3.1](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.1)。
 
 ### 重要边界
 

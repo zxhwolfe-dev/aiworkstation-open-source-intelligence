@@ -7,62 +7,62 @@ artifact, a real Codex acceptance report, or a named human reviewer.
 
 The preferred machine-evidence flow is documented in [`evidence-readiness.md`](evidence-readiness.md).
 
-## Historical production baseline and next candidate
+## Current production/release baseline and remaining platform gate
 
 ```text
-Production release: v0.3.0
-Production commit: 7b92e463a1da567afd5d1310601afdf1c6674646
+Production release: v0.3.1
+Production commit: 12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0
 Historical Plugin implementation milestone: PR #26 merge 6f53bb68536add061afde8ccd8ee5b7b1eb31671
-Next candidate commit: <record the full origin/main SHA only after the release tree is frozen>
+Published release workflow: 33140748390
 Hosted MCP: https://mcp.aiworkstation.cn/mcp
-Image digest: sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
+Image digest: sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4
 Product surface: one Skill + nine anonymous read-only data/evidence tools
 ```
 
-The production identity above is historical evidence, not evidence for the next
-candidate. No new candidate is release-ready until its exact `origin/main` SHA
-has fresh CI, live-contract, Hosted MCP, Codex acceptance, clean-install and
-human-review evidence. PR #26 records an implementation milestone only and does
-not authorize publication.
+The production identity above has fresh CI, live-contract, Radar browse, Codex
+acceptance, clean-install and Hosted MCP evidence for the exact released SHA.
+The previous `v0.3.0` image remains the rollback target. Human final product
+verification and target-platform review remain separate gates before directory
+submission or broad promotion.
 
 ## Source and build identity
 
-- [ ] `main` is the intended release source of truth.
-- [ ] The working tree used for local validation was clean.
-- [ ] The candidate commit SHA is recorded.
-- [ ] Plugin and Python package versions agree.
-- [ ] A pre-release tag has been selected but not force-moved.
-- [ ] Release notes describe limitations as well as features.
+- [x] `main` was the release source of truth.
+- [x] The working tree used for local validation was clean.
+- [x] The candidate commit SHA is recorded.
+- [x] Plugin and Python package versions agree.
+- [x] The `v0.3.1` pre-release tag is immutable and resolves to the candidate.
+- [x] Release notes describe limitations as well as features.
 
 ## Automated validation
 
-- [ ] The standard `ci` workflow succeeds on Python 3.10.
-- [ ] The standard `ci` workflow succeeds on Python 3.12.
-- [ ] The successful matrix produces `ci-evidence.json` for the same candidate commit.
-- [ ] `osi-validate-plugin --root .` succeeds.
-- [ ] The bilingual evaluation corpora pass.
-- [ ] In-memory MCP tests discover exactly nine tools.
-- [ ] All tools advertise read-only, non-destructive and idempotent hints.
+- [x] The standard `ci` workflow succeeds on Python 3.10.
+- [x] The standard `ci` workflow succeeds on Python 3.12.
+- [x] The successful matrix produces `ci-evidence.json` for the same candidate commit.
+- [x] `osi-validate-plugin --root .` succeeds.
+- [x] The bilingual evaluation corpora pass.
+- [x] In-memory MCP tests discover exactly nine tools.
+- [x] All tools advertise read-only, non-destructive and idempotent hints.
 
 ## Real Codex MCP acceptance
 
-- [ ] `osi-codex-acceptance` runs from the same candidate commit.
-- [ ] The acceptance uses the intended live HTTP provider/origin.
-- [ ] Codex completes successfully in the ephemeral read-only acceptance session.
-- [ ] The privacy-safe ledger records at least one successful invocation for each of the nine tools.
-- [ ] The report SHA-256 matches the ledger file.
-- [ ] `osi-evidence-readiness` accepts the candidate-bound Codex report.
+- [x] `osi-codex-acceptance` runs from the same candidate commit.
+- [x] The acceptance uses the intended live HTTP provider/origin.
+- [x] Codex completes successfully in the ephemeral read-only acceptance session.
+- [x] The privacy-safe ledger records at least one successful invocation for each of the nine tools.
+- [x] The report SHA-256 matches the ledger file.
+- [x] The candidate-bound Codex report uses the required v2 clean-worktree schema.
 
 ## Live public contract
 
-- [ ] `live-contract-validation` succeeds for the same candidate commit.
-- [ ] English public probe succeeds.
-- [ ] Chinese public probe succeeds.
-- [ ] English capture validates and replays.
-- [ ] Chinese capture validates and replays.
-- [ ] Artifact forbidden-key scan succeeds.
-- [ ] `validation-evidence.json` is present and protected-file SHA-256 checks pass.
-- [ ] The tested AI Workstation origin is the intended origin.
+- [x] `live-contract-validation` succeeds for the same candidate commit.
+- [x] English public probe succeeds.
+- [x] Chinese public probe succeeds.
+- [x] English capture validates and replays.
+- [x] Chinese capture validates and replays.
+- [x] Artifact forbidden-key scan succeeds.
+- [x] `validation-evidence.json` is present and protected-file SHA-256 checks pass.
+- [x] The tested AI Workstation origin is the intended origin.
 - [ ] A human reviewer inspects the sanitized artifact.
 - [ ] Reviewer identity is recorded.
 
@@ -121,7 +121,7 @@ not authorize publication.
 - [x] OpenAI With-MCP submission copy and bilingual activation/routing review corpus prepared.
 - [x] Unified Skill-level `agents/openai.yaml` dependency contract prepared and package-validated.
 - [x] GitHub/PyPI/GHCR publishing workflows prepared.
-- [ ] Website, Radar, hosted Privacy and hosted Terms URLs pass a fresh unauthenticated external check.
+- [x] Website, Radar, hosted Privacy and hosted Terms URLs pass a fresh unauthenticated external check.
 - [ ] Publisher/developer identity verification complete on target platform.
 - [ ] Final logo/social preview uploaded (reviewed candidate:
   `assets/social-preview.png`; GitHub upload is still pending).
@@ -133,7 +133,7 @@ not authorize publication.
 - [x] Canonical public MCP hostname and production image finalized.
 - [x] Current anonymous/public-data scope explicitly requires no user authentication.
 - [x] Production request, body, connection and Host/path controls delivered.
-- [ ] The next candidate is deployed and remote bilingual MCP validation proves its exact identity.
+- [x] The released candidate is deployed and remote bilingual MCP validation proves its exact identity.
 - [ ] Publisher signs off on service-specific privacy/terms/retention wording.
 - [ ] Production error/latency/429 baseline and incident owner recorded.
 - [ ] Platform connection/domain review completed.
@@ -143,15 +143,15 @@ not authorize publication.
 The final machine gate should be generated with `osi-evidence-readiness`.
 
 ```text
-GO
-Candidate commit:
-Tag:
-CI evidence run:
-Live validation run:
-Codex acceptance report:
-Artifact reviewer:
-Tester count:
-Known limitations:
+PUBLISHED PRE-RELEASE; PUBLIC DIRECTORY SUBMISSION STILL PENDING
+Candidate commit: 12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0
+Tag: v0.3.1
+CI evidence run: 33131648896
+Live validation run: 33131648898 (attempt 2)
+Codex acceptance report: osi.codex-acceptance.v2, ok=true
+Artifact reviewer: pending named human final review
+Tester count: pending wider external cohort
+Known limitations: Alpha; directory approval pending; public data can be stale or unavailable
 ```
 
 A failed candidate-binding check, live contract, nine-tool Codex acceptance, evidence/license/security boundary, or artifact sanitization gate is always a no-go condition.
