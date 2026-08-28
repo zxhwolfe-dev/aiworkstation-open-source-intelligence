@@ -79,6 +79,13 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn("Docker or Docker Compose", reference)
         self.assertIn('{"id":"docker","value":true,"polarity":"required"}', reference)
         self.assertIn("Run the corrected selection before", reference)
+        self.assertIn('"id":"low_code"', reference)
+        self.assertIn('"id":"no_code"', reference)
+        self.assertIn("Do not silently discard one side", reference)
+
+    def test_missing_evidence_does_not_trigger_repeated_selection(self) -> None:
+        self.assertIn("do not\nrerun the same selector", self.content)
+        self.assertIn("keep it `partial` or `unknown`", self.content)
 
     def test_unified_skill_contains_comparison_boundary(self) -> None:
         content = self.content

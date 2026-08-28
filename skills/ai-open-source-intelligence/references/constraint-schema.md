@@ -45,6 +45,19 @@ docker  self-hosted  self_hosted  local  on-prem  on_prem
 non-empty filter value. Do not use free-form prose as a required deployment
 value.
 
+For a disjunctive preference whose alternatives have separate canonical IDs,
+preserve both as preferences. For example, “low code or no code preferred” is:
+
+```json
+[
+  {"id":"low_code","value":true,"polarity":"preferred"},
+  {"id":"no_code","value":true,"polarity":"preferred"}
+]
+```
+
+This does not require both capabilities; preferred constraints are ranking
+signals. Do not silently discard one side of the user's preference.
+
 ## Corrective retry
 
 On `INVALID_INPUT`, use the returned `allowed_*` details to fix only the

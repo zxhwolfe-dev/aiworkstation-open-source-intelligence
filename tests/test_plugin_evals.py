@@ -121,6 +121,19 @@ class PluginEvaluationCorpusTests(unittest.TestCase):
             or "网站大模型" in forbids
         )
 
+    def test_enterprise_rag_case_covers_observed_behavior_regressions(self) -> None:
+        case = next(
+            row
+            for row in self.payload["cases"]
+            if row["id"] == "zh-enterprise-rag-hard-constraints-live"
+        )
+        expects = " ".join(case["expects"])
+        forbids = " ".join(case["forbids"])
+        self.assertIn("low_code 和 no_code", expects)
+        self.assertIn("source_url 的可点击链接", expects)
+        self.assertIn("重复 search_ai_projects", forbids)
+        self.assertIn("来源名称代替实际 source_url", forbids)
+
 
 if __name__ == "__main__":
     unittest.main()
