@@ -7,6 +7,10 @@ belong to the same exact Git commit.
 Generate ordinary evidence from a clean checkout. Live contract capture is
 sanitized and replayed offline; it must never contain queries, request IDs,
 credentials, cookies, internal publication fields, or private source text.
+The Codex acceptance runner and evidence validator enforce the clean-worktree
+condition; a report cannot substitute an uncommitted tree for its recorded SHA.
+The Hosted remote-smoke runner applies the same rule before any network call,
+and its evidence schema records `worktree_clean=true` explicitly.
 
 For Hosted validation run:
 

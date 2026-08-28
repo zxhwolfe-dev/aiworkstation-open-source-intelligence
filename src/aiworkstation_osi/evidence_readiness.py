@@ -15,7 +15,12 @@ import subprocess
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .codex_acceptance import WORKFLOW_VERSION, evaluate_ledger, load_ledger
+from .codex_acceptance import (
+    SCHEMA_VERSION,
+    WORKFLOW_VERSION,
+    evaluate_ledger,
+    load_ledger,
+)
 from .contracts import TOOL_NAMES
 from .evidence_manifests import (
     EXPECTED_REPOSITORY,
@@ -24,7 +29,7 @@ from .evidence_manifests import (
 )
 from .release_readiness import evaluate_release_readiness
 
-CODEX_ACCEPTANCE_SCHEMA = "osi.codex-acceptance.v1"
+CODEX_ACCEPTANCE_SCHEMA = SCHEMA_VERSION
 DEFAULT_RADAR_BASE_URL = "https://aiworkstation.cn"
 
 
@@ -51,6 +56,30 @@ def _git_head(root: Path) -> str:
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return completed.stdout.strip() if completed.returncode == 0 else ""
+
+
+def _git_worktree_clean(root: Path) -> bool:
+    """Return true only for a clean candidate checkout."""
+
+    try:
+        completed = subprocess.run(
+            [
+                "git",
+                "status",
+                "--porcelain=v1",
+                "--untracked-files=all",
+                "--ignore-submodules=none",
+            ],
+            cwd=root,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return completed.returncode == 0 and not completed.stdout.strip()
 
 
 def _sha256_file(path: Path) -> str:
@@ -89,11 +118,18 @@ def validate_codex_acceptance_report(
         }
 
     candidate_commit = _git_head(root.resolve())
+    candidate_worktree_clean = _git_worktree_clean(root.resolve())
     report_commit = str(payload.get("commit") or "").strip()
+    report_commit_after = str(payload.get("commit_after") or "").strip()
     provider = str(payload.get("provider") or "").strip()
     base_url = str(payload.get("base_url") or "").strip().rstrip("/")
     expected_origin = str(expected_base_url or DEFAULT_RADAR_BASE_URL).strip().rstrip("/")
-    reported_ledger = payload.get("ledger") if isinstance(payload.get("ledger"), Mapping) else {}
+    reported_ledger_value = payload.get("ledger")
+    reported_ledger = (
+        {str(key): value for key, value in reported_ledger_value.items()}
+        if isinstance(reported_ledger_value, Mapping)
+        else {}
+    )
     required_tools = list(TOOL_NAMES)
 
     ledger_path_text = str(payload.get("ledger_path") or "").strip()
@@ -114,6 +150,10 @@ def validate_codex_acceptance_report(
         errors.append("Codex acceptance report did not pass")
     if payload.get("codex_completed") is not True or payload.get("codex_returncode") != 0:
         errors.append("Codex acceptance process did not complete successfully")
+    if payload.get("worktree_clean") is not True:
+        errors.append("Codex acceptance report was not generated from a clean worktree")
+    if payload.get("worktree_clean_after") is not True:
+        errors.append("Codex acceptance worktree was not clean after execution")
     if provider != "http":
         errors.append("Codex acceptance must use the live HTTP provider")
     if base_url != expected_origin:
@@ -122,6 +162,10 @@ def validate_codex_acceptance_report(
         errors.append("candidate Git commit could not be resolved")
     elif report_commit != candidate_commit:
         errors.append("Codex acceptance report belongs to a different candidate commit")
+    if report_commit_after != report_commit:
+        errors.append("Codex acceptance commit changed during execution")
+    if not candidate_worktree_clean:
+        errors.append("current candidate worktree is not clean")
     if not ledger_absolute:
         errors.append("Codex acceptance ledger path must be absolute")
     elif not ledger_path.is_file():
@@ -140,7 +184,10 @@ def validate_codex_acceptance_report(
         errors.append("Codex acceptance did not prove success for all nine tools")
     if missing_tools:
         errors.append("Codex acceptance still reports missing tools")
-    success_counts = actual_ledger.get("success_counts") if isinstance(actual_ledger.get("success_counts"), Mapping) else {}
+    success_counts_value = actual_ledger.get("success_counts")
+    success_counts = (
+        success_counts_value if isinstance(success_counts_value, Mapping) else {}
+    )
     if any(int(success_counts.get(tool) or 0) < 1 for tool in required_tools):
         errors.append("Codex acceptance ledger lacks a success event for one or more tools")
 
@@ -149,7 +196,9 @@ def validate_codex_acceptance_report(
         "supplied": True,
         "path": str(report_path),
         "candidate_commit": candidate_commit,
+        "candidate_worktree_clean": candidate_worktree_clean,
         "report_commit": report_commit,
+        "report_commit_after": report_commit_after,
         "provider": provider,
         "base_url": base_url,
         "codex_version": str(payload.get("codex_version") or "")[:200],
@@ -201,7 +250,9 @@ def evaluate_evidence_readiness(
     """Evaluate readiness with machine gates derived from verifiable evidence."""
 
     repository_root = root.expanduser().resolve()
-    candidate_commit = _git_head(repository_root)
+    resolved_commit = _git_head(repository_root)
+    candidate_worktree_clean = _git_worktree_clean(repository_root)
+    candidate_commit = resolved_commit if candidate_worktree_clean else ""
 
     ci_manifest = validate_ci_evidence(
         ci_evidence,
@@ -261,6 +312,30 @@ def evaluate_evidence_readiness(
     }
     # Backward-compatible alias for tooling created with the first evidence build.
     report["codex_acceptance_evidence"] = codex_evidence
+    report["candidate_commit"] = resolved_commit
+    report["candidate_worktree_clean"] = candidate_worktree_clean
+    report.setdefault("checks", []).append(
+        {
+            "id": "candidate-source-identity",
+            "ok": bool(resolved_commit) and candidate_worktree_clean,
+            "message": (
+                "Release evidence is evaluated from a clean candidate worktree."
+                if resolved_commit and candidate_worktree_clean
+                else "Release evidence requires a resolvable commit and clean candidate worktree."
+            ),
+            "details": {
+                "commit": resolved_commit,
+                "worktree_clean": candidate_worktree_clean,
+            },
+        }
+    )
+    if not resolved_commit or not candidate_worktree_clean:
+        blocker = "release evidence is not being evaluated from a clean candidate commit"
+        operational_blockers = report.setdefault("operational_blockers", [])
+        if blocker not in operational_blockers:
+            operational_blockers.append(blocker)
+        report["external_alpha_ready"] = False
+        report["hosted_private_alpha_ready"] = False
 
     if ci_evidence is not None:
         _mark_machine_check(

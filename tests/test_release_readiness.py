@@ -22,6 +22,11 @@ class ReleaseReadinessTests(unittest.TestCase):
         self.assertFalse(report["hosted_private_alpha_ready"])
         self.assertFalse(report["public_launch_ready"])
         self.assertEqual(report["code_blockers"], [])
+        plugin_check = next(
+            check for check in report["checks"] if check["id"] == "plugin-package"
+        )
+        self.assertTrue(plugin_check["details"]["public_submission_metadata_ready"])
+        self.assertFalse(plugin_check["details"]["external_checks_performed"])
         rendered = " ".join(report["operational_blockers"])
         self.assertIn("production contract capture", rendered)
         self.assertIn("python 3.10", rendered)
@@ -104,6 +109,10 @@ class ReleaseReadinessTests(unittest.TestCase):
         self.assertIn("Dockerfile", required["details"]["missing"])
         self.assertIn(
             "skills/ai-open-source-intelligence/SKILL.md",
+            required["details"]["missing"],
+        )
+        self.assertIn(
+            "skills/ai-open-source-intelligence/agents/openai.yaml",
             required["details"]["missing"],
         )
 

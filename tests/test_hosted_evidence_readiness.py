@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from aiworkstation_osi.hosted_evidence_readiness import evaluate_hosted_evidence_readiness
+from aiworkstation_osi.hosted_evidence_readiness import (
+    evaluate_hosted_evidence_readiness,
+)
 
 
 class HostedEvidenceReadinessTests(unittest.TestCase):
@@ -45,6 +47,9 @@ class HostedEvidenceReadinessTests(unittest.TestCase):
             root = Path(temp_dir)
             inputs = self._inputs(root)
             with patch("aiworkstation_osi.hosted_evidence_readiness._git_head", return_value="candidate-sha"), patch(
+                "aiworkstation_osi.hosted_evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ), patch(
                 "aiworkstation_osi.hosted_evidence_readiness.validate_public_hosted_remote_evidence",
                 return_value=hosted,
             ) as public_validator, patch(
@@ -110,6 +115,9 @@ class HostedEvidenceReadinessTests(unittest.TestCase):
             root = Path(temp_dir)
             inputs = self._inputs(root)
             with patch("aiworkstation_osi.hosted_evidence_readiness._git_head", return_value="candidate-sha"), patch(
+                "aiworkstation_osi.hosted_evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ), patch(
                 "aiworkstation_osi.hosted_evidence_readiness.validate_public_hosted_remote_evidence",
                 return_value=hosted,
             ), patch(

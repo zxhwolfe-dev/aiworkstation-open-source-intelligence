@@ -3,9 +3,10 @@ from __future__ import annotations
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ from aiworkstation_osi.codex_acceptance import (
     acceptance_prompt,
     build_codex_command,
     evaluate_ledger,
+    main,
     retry_acceptance_prompt,
 )
 from aiworkstation_osi.contracts import TOOL_NAMES
@@ -129,6 +131,88 @@ class CodexAcceptanceTests(unittest.TestCase):
                 duration_ms=1,
             )
         self.assertFalse(Path("relative-ledger.jsonl").exists())
+
+    def test_dirty_worktree_fails_before_codex_is_started(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            output = root / "ignored" / "report.json"
+            stream = io.StringIO()
+            with patch(
+                "aiworkstation_osi.codex_acceptance._git_head",
+                return_value="a" * 40,
+            ), patch(
+                "aiworkstation_osi.codex_acceptance._git_worktree_clean",
+                return_value=False,
+            ), patch(
+                "aiworkstation_osi.codex_acceptance._resolve_executable"
+            ) as resolve, redirect_stdout(stream):
+                returncode = main(
+                    [
+                        "--root",
+                        str(root),
+                        "--provider",
+                        "mock",
+                        "--output",
+                        str(output),
+                    ]
+                )
+
+            payload = json.loads(output.read_text(encoding="utf-8"))
+
+        self.assertEqual(returncode, 1)
+        resolve.assert_not_called()
+        self.assertFalse(payload["ok"])
+        self.assertFalse(payload["worktree_clean"])
+        self.assertEqual(payload["error"]["code"], "DIRTY_WORKTREE")
+        self.assertEqual(payload["codex_attempts"], [])
+
+    def test_candidate_change_during_run_invalidates_acceptance(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            output = root / "ignored" / "report.json"
+            stream = io.StringIO()
+            completed = subprocess.CompletedProcess(
+                args=["codex"],
+                returncode=0,
+                stdout="",
+                stderr="",
+            )
+            with patch(
+                "aiworkstation_osi.codex_acceptance._git_head",
+                side_effect=["a" * 40, "b" * 40],
+            ), patch(
+                "aiworkstation_osi.codex_acceptance._git_worktree_clean",
+                side_effect=[True, False],
+            ), patch(
+                "aiworkstation_osi.codex_acceptance._resolve_executable",
+                return_value="/bin/true",
+            ), patch(
+                "aiworkstation_osi.codex_acceptance._codex_version",
+                return_value="codex test",
+            ), patch(
+                "aiworkstation_osi.codex_acceptance.subprocess.run",
+                return_value=completed,
+            ), redirect_stdout(stream):
+                returncode = main(
+                    [
+                        "--root",
+                        str(root),
+                        "--provider",
+                        "mock",
+                        "--mcp-command",
+                        "/bin/true",
+                        "--output",
+                        str(output),
+                    ]
+                )
+
+            payload = json.loads(output.read_text(encoding="utf-8"))
+
+        self.assertEqual(returncode, 1)
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["commit_after"], "b" * 40)
+        self.assertFalse(payload["worktree_clean_after"])
+        self.assertEqual(payload["error"]["code"], "CANDIDATE_COMMIT_CHANGED")
 
 
 if __name__ == "__main__":

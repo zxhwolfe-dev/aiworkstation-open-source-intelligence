@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
+import re
 import tempfile
 import unittest
+import urllib.parse
 import zipfile
 from pathlib import Path
 
@@ -42,7 +45,13 @@ class AlphaBundleTests(unittest.TestCase):
             self.assertIn("docs/FAQ.md", names)
             self.assertIn("docs/production-monitoring-baseline.md", names)
             self.assertIn("skills/ai-open-source-intelligence/SKILL.md", names)
+            self.assertIn(
+                "skills/ai-open-source-intelligence/agents/openai.yaml",
+                names,
+            )
             self.assertIn("docs/alpha-tester-guide.md", names)
+            self.assertIn("docs/evidence-readiness.md", names)
+            self.assertIn("examples/codex-config.toml", names)
             self.assertIn("schemas/tool-result.schema.json", names)
             self.assertIn("schemas/error.schema.json", names)
             self.assertFalse(any(name.startswith("product-skills/") for name in names))
@@ -51,6 +60,39 @@ class AlphaBundleTests(unittest.TestCase):
             self.assertEqual(manifest["distribution_mode"], "skill-plus-hosted-mcp")
             self.assertTrue(manifest["hosted_mcp_config_bundled"])
             self.assertFalse(manifest["live_mcp_bundled"])
+
+    def test_packaged_markdown_relative_links_resolve_inside_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            report = build_alpha_bundle(self.ROOT, Path(temp_dir))
+            archive = Path(report["archive"])
+            with zipfile.ZipFile(archive) as bundle:
+                names = set(bundle.namelist())
+                broken: list[str] = []
+                for name in sorted(path for path in names if path.endswith(".md")):
+                    content = bundle.read(name).decode("utf-8")
+                    for match in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", content):
+                        raw_target = match.group(1).strip()
+                        if raw_target.startswith("<") and raw_target.endswith(">"):
+                            raw_target = raw_target[1:-1]
+                        target = raw_target.split("#", 1)[0].strip()
+                        if not target or re.match(
+                            r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target
+                        ):
+                            continue
+                        resolved = posixpath.normpath(
+                            posixpath.join(
+                                posixpath.dirname(name),
+                                urllib.parse.unquote(target),
+                            )
+                        )
+                        if (
+                            resolved == ".."
+                            or resolved.startswith("../")
+                            or resolved not in names
+                        ):
+                            broken.append(f"{name}: {raw_target} -> {resolved}")
+
+            self.assertEqual(broken, [])
 
     def test_embedded_manifest_matches_every_packaged_file(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

@@ -274,6 +274,13 @@ class PublicationWorkflowTests(unittest.TestCase):
         self.assertIn(install, promotion)
         self.assertLess(promotion.index(install), promotion.index("jq -r"))
 
+    def test_ci_explicitly_inspects_the_skill_dependency_metadata(self) -> None:
+        ci = self._workflow("ci.yml")
+        self.assertIn(
+            "skills/ai-open-source-intelligence/agents/openai.yaml",
+            ci,
+        )
+
     def test_release_contains_gated_ghcr_commit_promotion(self) -> None:
         content = self._workflow("release.yml")
         self.assertIn("ghcr-publish-and-verify:", content)

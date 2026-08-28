@@ -7,7 +7,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from aiworkstation_osi.codex_acceptance import WORKFLOW_VERSION, evaluate_ledger
+from aiworkstation_osi.codex_acceptance import (
+    SCHEMA_VERSION,
+    WORKFLOW_VERSION,
+    evaluate_ledger,
+)
 from aiworkstation_osi.contracts import TOOL_NAMES
 from aiworkstation_osi.evidence_readiness import (
     evaluate_evidence_readiness,
@@ -43,10 +47,13 @@ class EvidenceReadinessTests(unittest.TestCase):
         )
         ledger = evaluate_ledger(events)
         payload = {
-            "schema_version": "osi.codex-acceptance.v1",
+            "schema_version": SCHEMA_VERSION,
             "workflow_version": WORKFLOW_VERSION,
             "ok": ledger["ok"],
             "commit": "candidate-sha",
+            "commit_after": "candidate-sha",
+            "worktree_clean": True,
+            "worktree_clean_after": True,
             "provider": "http",
             "base_url": "https://aiworkstation.cn",
             "codex_version": "codex-cli test",
@@ -64,7 +71,13 @@ class EvidenceReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             report_path = self._report(root / "codex.json")
-            with patch("aiworkstation_osi.evidence_readiness._git_head", return_value="candidate-sha"):
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="candidate-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ):
                 result = validate_codex_acceptance_report(report_path, root=root)
 
         self.assertTrue(result["ok"])
@@ -76,7 +89,13 @@ class EvidenceReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             report_path = self._report(root / "codex.json")
-            with patch("aiworkstation_osi.evidence_readiness._git_head", return_value="newer-sha"):
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="newer-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ):
                 result = validate_codex_acceptance_report(report_path, root=root)
 
         self.assertFalse(result["ok"])
@@ -90,7 +109,13 @@ class EvidenceReadinessTests(unittest.TestCase):
                 successful_tools=TOOL_NAMES[:-1],
                 provider="mock",
             )
-            with patch("aiworkstation_osi.evidence_readiness._git_head", return_value="candidate-sha"):
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="candidate-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ):
                 result = validate_codex_acceptance_report(report_path, root=root)
 
         self.assertFalse(result["ok"])
@@ -106,7 +131,13 @@ class EvidenceReadinessTests(unittest.TestCase):
             report_path = self._report(root / "codex.json")
             payload = json.loads(report_path.read_text(encoding="utf-8"))
             Path(payload["ledger_path"]).write_text("{}\n", encoding="utf-8")
-            with patch("aiworkstation_osi.evidence_readiness._git_head", return_value="candidate-sha"):
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="candidate-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ):
                 result = validate_codex_acceptance_report(report_path, root=root)
 
         self.assertFalse(result["ok"])
@@ -130,6 +161,9 @@ class EvidenceReadinessTests(unittest.TestCase):
             root = Path(temp_dir)
             report_path = self._report(root / "codex.json")
             with patch("aiworkstation_osi.evidence_readiness._git_head", return_value="candidate-sha"), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ), patch(
                 "aiworkstation_osi.evidence_readiness.evaluate_release_readiness",
                 return_value=fake_base,
             ) as evaluate:
@@ -192,6 +226,9 @@ class EvidenceReadinessTests(unittest.TestCase):
                 "errors": [],
             }
             with patch("aiworkstation_osi.evidence_readiness._git_head", return_value="candidate-sha"), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ), patch(
                 "aiworkstation_osi.evidence_readiness.validate_ci_evidence",
                 return_value=ci_evidence,
             ), patch(
@@ -226,6 +263,56 @@ class EvidenceReadinessTests(unittest.TestCase):
             self.assertFalse(check["details"]["operator_attested"])
             self.assertTrue(check["details"]["evidence_verified"])
         self.assertTrue(result["checks"][3]["details"]["workflow_evidence_verified"])
+
+    def test_dirty_report_or_current_worktree_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report_path = self._report(root / "codex.json", worktree_clean=False)
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="candidate-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ):
+                dirty_report = validate_codex_acceptance_report(report_path, root=root)
+
+            report_path = self._report(root / "codex-clean.json")
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="candidate-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=False,
+            ):
+                dirty_candidate = validate_codex_acceptance_report(report_path, root=root)
+
+        self.assertFalse(dirty_report["ok"])
+        self.assertIn("not generated from a clean worktree", " ".join(dirty_report["errors"]))
+        self.assertFalse(dirty_candidate["ok"])
+        self.assertIn("current candidate worktree is not clean", " ".join(dirty_candidate["errors"]))
+
+    def test_candidate_mutation_during_acceptance_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report_path = self._report(
+                root / "codex.json",
+                commit_after="different-sha",
+                worktree_clean_after=False,
+            )
+            with patch(
+                "aiworkstation_osi.evidence_readiness._git_head",
+                return_value="candidate-sha",
+            ), patch(
+                "aiworkstation_osi.evidence_readiness._git_worktree_clean",
+                return_value=True,
+            ):
+                result = validate_codex_acceptance_report(report_path, root=root)
+
+        self.assertFalse(result["ok"])
+        errors = " ".join(result["errors"])
+        self.assertIn("not clean after execution", errors)
+        self.assertIn("commit changed during execution", errors)
 
 
 if __name__ == "__main__":

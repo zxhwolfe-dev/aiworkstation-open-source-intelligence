@@ -24,6 +24,7 @@ class PublicHostedRemoteEvidenceTests(unittest.TestCase):
             "profile": "hosted-public",
             "endpoint": self.endpoint,
             "commit": self.candidate,
+            "worktree_clean": True,
             "server_version": f"0.1.0+git.{self.candidate}",
             "deployment_commit": self.candidate,
             "protocol_version": "2025-06-18",
@@ -78,6 +79,13 @@ class PublicHostedRemoteEvidenceTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertTrue(any("different candidate" in error for error in result["errors"]))
         self.assertTrue(any("gateway" in error.lower() for error in result["errors"]))
+
+    def test_dirty_worktree_report_fails_closed(self) -> None:
+        report = self._report()
+        report["worktree_clean"] = False
+        result = self._validate(report)
+        self.assertFalse(result["ok"])
+        self.assertIn("clean worktree", " ".join(result["errors"]))
 
 
 if __name__ == "__main__":

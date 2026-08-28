@@ -44,6 +44,9 @@ class AlphaPackageWorkflowTests(unittest.TestCase):
         self.assertIn("sha256sum --check SHA256SUMS", self.content)
         for path in (
             "skills/ai-open-source-intelligence/SKILL.md",
+            "skills/ai-open-source-intelligence/agents/openai.yaml",
+            "docs/evidence-readiness.md",
+            "examples/codex-config.toml",
             "docs/alpha-tester-guide.md",
             "SECURITY.md",
             "PRIVACY.md",

@@ -43,6 +43,8 @@ HOSTED_MCP_FIELDS = {
     "type",
     "url",
 }
+UNIFIED_SKILL_NAME = "ai-open-source-intelligence"
+SKILL_AGENT_RELATIVE_PATH = Path("skills") / UNIFIED_SKILL_NAME / "agents" / "openai.yaml"
 
 
 def _load_object(path: Path, errors: list[str]) -> Mapping[str, Any]:
@@ -189,6 +191,72 @@ def _validate_hosted_mcp_config(root: Path, errors: list[str]) -> bool:
     return len(errors) == initial_error_count
 
 
+def _validate_skill_agent_config(root: Path, errors: list[str]) -> bool:
+    """Validate the intentionally narrow Skill-to-MCP dependency contract.
+
+    The release carries one canonical Skill and one canonical Hosted MCP. Keeping
+    this YAML subset exact avoids adding a general YAML parser to the runtime
+    package while still failing closed on missing, duplicated or drifted fields.
+    """
+
+    initial_error_count = len(errors)
+    path = root / SKILL_AGENT_RELATIVE_PATH
+    try:
+        content = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        errors.append(f"missing file: {path}")
+        return False
+    except (OSError, UnicodeDecodeError) as exc:
+        errors.append(f"invalid Skill agent config {path}: {exc}")
+        return False
+
+    if "\t" in content:
+        errors.append("Skill agents/openai.yaml must use spaces, not tabs")
+        return False
+
+    lines = [line.rstrip() for line in content.splitlines() if line.strip()]
+    structural_lines = {
+        0: "interface:",
+        4: "dependencies:",
+        5: "  tools:",
+        6: '    - type: "mcp"',
+        7: f'      value: "{HOSTED_MCP_NAME}"',
+        9: '      transport: "streamable_http"',
+        10: f'      url: "{HOSTED_MCP_URL}"',
+        11: "policy:",
+        12: "  allow_implicit_invocation: true",
+    }
+    if len(lines) != 13 or any(
+        index >= len(lines) or lines[index] != expected
+        for index, expected in structural_lines.items()
+    ):
+        errors.append(
+            "Skill agents/openai.yaml must declare the canonical implicit Skill and Hosted MCP dependency"
+        )
+        return False
+
+    display_match = re.fullmatch(r'  display_name: "([^"\n]+)"', lines[1])
+    short_match = re.fullmatch(r'  short_description: "([^"\n]+)"', lines[2])
+    prompt_match = re.fullmatch(r'  default_prompt: "([^"\n]+)"', lines[3])
+    dependency_description = re.fullmatch(
+        r'      description: "([^"\n]+)"', lines[8]
+    )
+    if not all((display_match, short_match, prompt_match, dependency_description)):
+        errors.append("Skill agents/openai.yaml UI and dependency strings must be quoted and non-empty")
+        return False
+
+    assert display_match is not None
+    assert short_match is not None
+    assert prompt_match is not None
+    if len(display_match.group(1)) > 64:
+        errors.append("Skill display_name must be at most 64 characters")
+    if not 25 <= len(short_match.group(1)) <= 64:
+        errors.append("Skill short_description must be 25 to 64 characters")
+    if f"${UNIFIED_SKILL_NAME}" not in prompt_match.group(1):
+        errors.append("Skill default_prompt must explicitly invoke the unified Skill")
+    return len(errors) == initial_error_count
+
+
 def validate_plugin_package(root: Path) -> dict[str, Any]:
     """Return local-install and public-submission metadata readiness for one plugin root."""
 
@@ -200,6 +268,7 @@ def validate_plugin_package(root: Path) -> dict[str, Any]:
     marketplace_path = plugin_root / ".agents" / "plugins" / "marketplace.json"
     manifest = _load_object(manifest_path, errors)
     marketplace = _load_object(marketplace_path, errors)
+    skill_agent_dependency_ready = _validate_skill_agent_config(plugin_root, errors)
 
     manifest_directory = manifest_path.parent
     if manifest_directory.exists():
@@ -409,11 +478,15 @@ def validate_plugin_package(root: Path) -> dict[str, Any]:
     public_ready = local_ready and not public_blockers
     return {
         "schema_version": "osi.plugin-validation.v1",
+        "readiness_scope": "offline_metadata_only",
         "plugin_root": str(plugin_root),
         "plugin_name": manifest.get("name") if manifest else None,
         "plugin_version": manifest.get("version") if manifest else None,
         "local_skills_ready": local_ready,
         "mcp_configuration_bundled": mcp_configuration_bundled,
+        "skill_agent_dependency_ready": skill_agent_dependency_ready,
+        "public_submission_metadata_ready": public_ready,
+        "external_checks_performed": False,
         "public_submission_ready": public_ready,
         "summary": {"errors": len(errors), "warnings": len(warnings)},
         "errors": errors,

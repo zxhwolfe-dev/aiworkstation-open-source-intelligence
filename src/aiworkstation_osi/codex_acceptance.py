@@ -22,8 +22,8 @@ from typing import Any, Mapping, Sequence
 
 from .contracts import TOOL_NAMES
 
-SCHEMA_VERSION = "osi.codex-acceptance.v1"
-WORKFLOW_VERSION = "osi.codex-live-workflow.v1"
+SCHEMA_VERSION = "osi.codex-acceptance.v2"
+WORKFLOW_VERSION = "osi.codex-live-workflow.v2"
 SERVER_NAME = "ai_open_source_intelligence_acceptance"
 DEFAULT_BASE_URL = "https://aiworkstation.cn"
 MAX_CODEX_ATTEMPTS = 2
@@ -159,6 +159,30 @@ def _git_head(root: Path) -> str:
     return completed.stdout.strip() if completed.returncode == 0 else ""
 
 
+def _git_worktree_clean(root: Path) -> bool:
+    """Return true only when tracked, untracked and submodule state is clean."""
+
+    try:
+        completed = subprocess.run(
+            [
+                "git",
+                "status",
+                "--porcelain=v1",
+                "--untracked-files=all",
+                "--ignore-submodules=none",
+            ],
+            cwd=root,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return completed.returncode == 0 and not completed.stdout.strip()
+
+
 def _codex_version(codex_bin: str) -> str:
     try:
         completed = subprocess.run(
@@ -287,6 +311,48 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _finish_report(
+    report: dict[str, Any],
+    *,
+    ledger_path: Path,
+    output: Path,
+) -> int:
+    repository_root = Path(str(report.get("repository_root") or "")).resolve()
+    commit_after = _git_head(repository_root)
+    worktree_clean_after = _git_worktree_clean(repository_root)
+    report["commit_after"] = commit_after
+    report["worktree_clean_after"] = worktree_clean_after
+    if report.get("commit") and commit_after != report.get("commit"):
+        report["error"] = {
+            "code": "CANDIDATE_COMMIT_CHANGED",
+            "message": "The candidate commit changed during Codex acceptance.",
+        }
+    elif report.get("worktree_clean") is True and not worktree_clean_after:
+        report["error"] = {
+            "code": "CANDIDATE_WORKTREE_CHANGED",
+            "message": "The candidate worktree changed during Codex acceptance.",
+        }
+
+    events = load_ledger(ledger_path)
+    ledger = evaluate_ledger(events)
+    report["ledger"] = ledger
+    report["ledger_path"] = str(ledger_path.resolve())
+    report["ledger_sha256"] = _sha256_file(ledger_path)
+    report["ok"] = (
+        bool(report.get("commit"))
+        and report.get("worktree_clean") is True
+        and commit_after == report.get("commit")
+        and worktree_clean_after
+        and bool(report.get("codex_completed"))
+        and bool(ledger.get("ok"))
+    )
+
+    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    output.write_text(rendered, encoding="utf-8")
+    print(rendered, end="")
+    return 0 if report["ok"] else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     root = args.root.expanduser().resolve()
@@ -295,6 +361,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.output
         else root / "tmp" / "codex-acceptance" / f"report-{_timestamp_slug()}.json"
     )
+    candidate_commit = _git_head(root)
+    worktree_clean = _git_worktree_clean(root)
     output.parent.mkdir(parents=True, exist_ok=True)
     ledger_path = output.with_name(output.stem + "-ledger.jsonl")
     ledger_path.unlink(missing_ok=True)
@@ -304,7 +372,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "workflow_version": WORKFLOW_VERSION,
         "generated_at": _utc_now_iso(),
         "repository_root": str(root),
-        "commit": _git_head(root),
+        "commit": candidate_commit,
+        "worktree_clean": worktree_clean,
         "provider": args.provider,
         "base_url": args.base_url if args.provider == "http" else "",
         "codex_returncode": None,
@@ -313,6 +382,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     }
     attempts: list[dict[str, Any]] = []
     requested_tools = list(TOOL_NAMES)
+
+    if not candidate_commit:
+        report["codex_attempts"] = attempts
+        report["error"] = {
+            "code": "CANDIDATE_COMMIT_UNAVAILABLE",
+            "message": "Codex acceptance requires a Git candidate commit.",
+        }
+        return _finish_report(report, ledger_path=ledger_path, output=output)
+    if not worktree_clean:
+        report["codex_attempts"] = attempts
+        report["error"] = {
+            "code": "DIRTY_WORKTREE",
+            "message": "Codex acceptance requires a clean candidate worktree.",
+        }
+        return _finish_report(report, ledger_path=ledger_path, output=output)
 
     try:
         codex_bin = _resolve_executable(args.codex_bin)
@@ -388,17 +472,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         report["codex_attempts"] = attempts
         report["error"] = {"code": "CODEX_START_FAILED", "message": str(exc)}
 
-    events = load_ledger(ledger_path)
-    ledger = evaluate_ledger(events)
-    report["ledger"] = ledger
-    report["ledger_path"] = str(ledger_path.resolve())
-    report["ledger_sha256"] = _sha256_file(ledger_path)
-    report["ok"] = bool(report.get("codex_completed")) and bool(ledger.get("ok"))
-
-    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    output.write_text(rendered, encoding="utf-8")
-    print(rendered, end="")
-    return 0 if report["ok"] else 1
+    return _finish_report(report, ledger_path=ledger_path, output=output)
 
 
 if __name__ == "__main__":

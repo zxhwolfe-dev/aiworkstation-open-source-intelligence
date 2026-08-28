@@ -77,11 +77,14 @@ jobs:
               "docs/QUICKSTART.md",
               "docs/FAQ.md",
               "docs/alpha-tester-guide.md",
+              "docs/evidence-readiness.md",
               "docs/external-alpha-checklist.md",
+              "examples/codex-config.toml",
               "schemas/tool-manifest.json",
               "schemas/tool-result.schema.json",
               "schemas/error.schema.json",
               "skills/ai-open-source-intelligence/SKILL.md",
+              "skills/ai-open-source-intelligence/agents/openai.yaml",
               "SECURITY.md",
               "PRIVACY.md",
               "SUPPORT.md",
@@ -126,7 +129,7 @@ jobs:
                   "- Hosted MCP configuration bundled: `true`",
                   "- Remote MCP runtime embedded: `false`",
                   "",
-                  "The package contains the reviewed unified Skill, production Hosted MCP connection, and bilingual quickstart, license, terms, security, privacy and support documentation.",
+                  "The package contains the reviewed unified Skill, production Hosted MCP connection, local configuration example, and bilingual quickstart, evidence, license, terms, security, privacy and support documentation.",
               ]
           ) + "\n"
           Path("dist/alpha/SUMMARY.md").write_text(summary, encoding="utf-8")

@@ -40,7 +40,21 @@ jobs:
       - name: Type-check core sources
         if: matrix.python-version == '3.12'
         # Incrementally expanded while legacy Any-heavy evidence tooling is typed.
-        run: pyright src/aiworkstation_osi/_version.py src/aiworkstation_osi/contracts.py src/aiworkstation_osi/errors.py src/aiworkstation_osi/selector_task_transport.py src/aiworkstation_osi/release_promotion.py
+        run: >-
+          pyright
+          src/aiworkstation_osi/_version.py
+          src/aiworkstation_osi/contracts.py
+          src/aiworkstation_osi/errors.py
+          src/aiworkstation_osi/selector_task_transport.py
+          src/aiworkstation_osi/release_promotion.py
+          src/aiworkstation_osi/alpha_bundle.py
+          src/aiworkstation_osi/codex_acceptance.py
+          src/aiworkstation_osi/evidence_readiness.py
+          src/aiworkstation_osi/hosted_evidence_readiness.py
+          src/aiworkstation_osi/hosted_public_remote_evidence.py
+          src/aiworkstation_osi/plugin_validation.py
+          src/aiworkstation_osi/release_readiness.py
+          src/aiworkstation_osi/remote_smoke.py
 
       - name: Audit runtime dependencies
         if: matrix.python-version == '3.12'
@@ -110,6 +124,9 @@ jobs:
               ".codex-plugin/plugin.json",
               ".agents/plugins/marketplace.json",
               "skills/ai-open-source-intelligence/SKILL.md",
+              "skills/ai-open-source-intelligence/agents/openai.yaml",
+              "docs/evidence-readiness.md",
+              "examples/codex-config.toml",
               "SECURITY.md",
               "PRIVACY.md",
               "SUPPORT.md",

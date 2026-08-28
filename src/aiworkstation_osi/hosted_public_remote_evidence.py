@@ -12,7 +12,7 @@ from .contracts import TOOL_NAMES
 from .endpoint_policy import validate_mcp_endpoint
 from .release_identity import release_commit_from_server_version
 
-PUBLIC_HOSTED_REMOTE_SCHEMA = "osi.remote-smoke.public.v1"
+PUBLIC_HOSTED_REMOTE_SCHEMA = "osi.remote-smoke.public.v2"
 PUBLIC_GATEWAY_HEADER = "X-OSI-Hosted-Gateway-Policy"
 PUBLIC_GATEWAY_POLICY = "tls-ip-rate-limited"
 
@@ -117,15 +117,18 @@ def validate_public_hosted_remote_evidence(
     report_commit = str(payload.get("commit") or "").strip().lower()
     server_version = str(payload.get("server_version") or "").strip()
     deployment_commit = str(payload.get("deployment_commit") or "").strip().lower()
-    auth = payload.get("auth") if isinstance(payload.get("auth"), Mapping) else {}
-    gateway = payload.get("gateway_boundary") if isinstance(payload.get("gateway_boundary"), Mapping) else {}
+    auth_value = payload.get("auth")
+    auth = auth_value if isinstance(auth_value, Mapping) else {}
+    gateway_value = payload.get("gateway_boundary")
+    gateway = gateway_value if isinstance(gateway_value, Mapping) else {}
     checks = {
         str(item.get("id") or ""): bool(item.get("ok"))
         for item in payload.get("checks") or []
         if isinstance(item, Mapping)
     }
     discovered = [str(value) for value in payload.get("tools") or []]
-    search = payload.get("search") if isinstance(payload.get("search"), Mapping) else {}
+    search_value = payload.get("search")
+    search = search_value if isinstance(search_value, Mapping) else {}
 
     if payload.get("schema_version") != PUBLIC_HOSTED_REMOTE_SCHEMA:
         errors.append("Public Hosted remote evidence schema is not supported")
@@ -133,6 +136,8 @@ def validate_public_hosted_remote_evidence(
         errors.append("Public Hosted remote smoke report did not pass")
     if payload.get("profile") != "hosted-public":
         errors.append("Public Hosted remote evidence was not produced with hosted-public profile")
+    if payload.get("worktree_clean") is not True:
+        errors.append("Public Hosted remote evidence was not generated from a clean worktree")
     if str(auth.get("mode") or "") != "none":
         errors.append("Public Hosted remote evidence must use auth mode none")
     if not normalized_candidate or report_commit != normalized_candidate:
@@ -168,6 +173,7 @@ def validate_public_hosted_remote_evidence(
         "path": str(evidence_path),
         "candidate_commit": normalized_candidate,
         "report_commit": report_commit,
+        "report_worktree_clean": payload.get("worktree_clean") is True,
         "deployment_commit": deployment_commit,
         "server_version": server_version,
         "endpoint": report_endpoint,

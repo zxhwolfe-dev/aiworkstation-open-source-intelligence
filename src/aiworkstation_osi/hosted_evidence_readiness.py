@@ -13,7 +13,11 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .evidence_readiness import _git_head, evaluate_evidence_readiness
+from .evidence_readiness import (
+    _git_head,
+    _git_worktree_clean,
+    evaluate_evidence_readiness,
+)
 from .hosted_access import HOSTED_ACCESS_MODES, HOSTED_ACCESS_PUBLIC
 from .hosted_public_remote_evidence import validate_public_hosted_remote_evidence
 
@@ -52,7 +56,9 @@ def evaluate_hosted_evidence_readiness(
 ) -> dict[str, Any]:
     """Evaluate the only supported Hosted release mode: public/data-only."""
     repository_root = root.expanduser().resolve()
-    candidate_commit = _git_head(repository_root)
+    resolved_commit = _git_head(repository_root)
+    candidate_worktree_clean = _git_worktree_clean(repository_root)
+    candidate_commit = resolved_commit if candidate_worktree_clean else ""
     access_mode = str(expected_access_mode or "").strip().lower()
     if access_mode != HOSTED_ACCESS_PUBLIC:
         raise ValueError("expected_access_mode must be public; OAuth Hosted mode is disabled")
@@ -65,6 +71,12 @@ def evaluate_hosted_evidence_readiness(
         )
     )
     hosted["expected_access_mode"] = access_mode
+    hosted["candidate_worktree_clean"] = candidate_worktree_clean
+    if not candidate_worktree_clean:
+        hosted["ok"] = False
+        hosted.setdefault("errors", []).append(
+            "current candidate worktree is not clean"
+        )
 
     report = evaluate_evidence_readiness(
         repository_root,

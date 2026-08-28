@@ -1,10 +1,11 @@
 # Plugin packaging and distribution
 
 The current repository package contains exactly one active Skill,
-`skills/ai-open-source-intelligence/SKILL.md`, plus `.mcp.json`, which
-connects the installed Plugin to the production nine-tool Hosted MCP. The
-remote MCP runtime remains independently deployed and is not embedded in the
-archive.
+`skills/ai-open-source-intelligence/SKILL.md`, its machine-facing
+`agents/openai.yaml`, and `.mcp.json`. The Skill metadata declares the canonical
+streamable-HTTP MCP dependency; the Plugin manifest bundles the matching
+connection. The remote MCP runtime remains independently deployed and is not
+embedded in the archive.
 
 The published `v0.3.0` archive is an immutable historical Skills-only artifact.
 This complete package uses the `v0.3.1` patch identity rather than rebuilding
@@ -27,8 +28,10 @@ osi-build-alpha --root . --output-dir dist/alpha
 ```
 
 The deterministic ZIP contains the Plugin, Hosted MCP and marketplace
-manifests, unified Skill, bilingual README/quickstart, Changelog, License,
-Terms, Security, Privacy, Support, Roadmap, FAQ and reviewed tester guidance.
+manifests, unified Skill and its MCP dependency metadata, bilingual
+README/quickstart, Changelog, License,
+Terms, Security, Privacy, Support, Roadmap, FAQ, evidence-readiness guidance,
+the local Codex configuration example and reviewed tester guidance.
 It excludes the remote MCP runtime, Python source, tests, workflows,
 environment files, credentials and all removed legacy Skills.
 

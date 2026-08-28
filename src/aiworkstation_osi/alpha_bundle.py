@@ -35,7 +35,10 @@ REQUIRED_FILES = (
     "docs/plugin-packaging.md",
     "docs/production-monitoring-baseline.md",
     "docs/alpha-tester-guide.md",
+    "docs/evidence-readiness.md",
     "docs/external-alpha-checklist.md",
+    "examples/codex-config.toml",
+    "skills/ai-open-source-intelligence/agents/openai.yaml",
     "schemas/tool-manifest.json",
     "schemas/tool-result.schema.json",
     "schemas/error.schema.json",
@@ -120,7 +123,7 @@ def collect_bundle_files(root: Path) -> list[tuple[str, bytes]]:
         raise ValueError("no active Skill files were found")
     for file_path in skill_files:
         relative, data = _read_public_file(file_path, resolved_root)
-        if Path(relative).suffix.lower() not in {".md", ".json", ".txt"}:
+        if Path(relative).suffix.lower() not in {".md", ".json", ".txt", ".yaml", ".yml"}:
             raise ValueError(f"unsupported Skill bundle file type: {relative}")
         collected[relative] = data
 

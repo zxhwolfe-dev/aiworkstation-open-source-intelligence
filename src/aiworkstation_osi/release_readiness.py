@@ -59,6 +59,7 @@ REQUIRED_REPOSITORY_PATHS = (
     "docs/hosted-mcp.md",
     "docs/public-launch-decisions.md",
     "skills/ai-open-source-intelligence/SKILL.md",
+    "skills/ai-open-source-intelligence/agents/openai.yaml",
     "schemas/tool-manifest.json",
     "schemas/tool-result.schema.json",
     "evals/cases.json",
@@ -251,7 +252,15 @@ def evaluate_release_readiness(
             "One-Skill plus Hosted MCP plugin package passes the offline validator.",
             errors=plugin_report.get("errors") or [],
             warnings=plugin_report.get("warnings") or [],
-            public_submission_ready=bool(plugin_report.get("public_submission_ready")),
+            public_submission_metadata_ready=bool(
+                plugin_report.get(
+                    "public_submission_metadata_ready",
+                    plugin_report.get("public_submission_ready"),
+                )
+            ),
+            external_checks_performed=bool(
+                plugin_report.get("external_checks_performed")
+            ),
         )
     )
     if not plugin_ready:

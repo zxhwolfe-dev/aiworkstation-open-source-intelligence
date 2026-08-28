@@ -1,12 +1,19 @@
 from __future__ import annotations
 
+import io
+import json
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from aiworkstation_osi.remote_smoke import (
     _expected_tool_names,
     _tool_annotations_ok,
     _validate_endpoint,
+    main,
 )
 
 
@@ -71,6 +78,33 @@ class RemoteSmokeEndpointTests(unittest.TestCase):
             ),
         )
         self.assertTrue(_tool_annotations_ok(standard, "hosted-public"))
+
+    def test_hosted_profile_rejects_dirty_worktree_before_network_call(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            stream = io.StringIO()
+            with patch(
+                "aiworkstation_osi.remote_smoke._git_head",
+                return_value="a" * 40,
+            ), patch(
+                "aiworkstation_osi.remote_smoke._git_worktree_clean",
+                return_value=False,
+            ), patch("aiworkstation_osi.remote_smoke.asyncio.run") as run, redirect_stdout(stream):
+                returncode = main(
+                    [
+                        "--profile",
+                        "hosted-public",
+                        "--url",
+                        "https://mcp.example.com/mcp",
+                        "--root",
+                        str(root),
+                    ]
+                )
+
+        payload = json.loads(stream.getvalue())
+        self.assertEqual(returncode, 1)
+        run.assert_not_called()
+        self.assertIn("clean candidate worktree", payload["error"]["message"])
 
 
 if __name__ == "__main__":

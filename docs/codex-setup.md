@@ -154,6 +154,12 @@ The command runs `codex exec` in an ephemeral, read-only sandbox and injects one
 temporary MCP server through inline Codex configuration. It does **not** persist
 or rewrite `~/.codex/config.toml`.
 
+The runner checks the candidate identity before starting Codex. It fails closed
+when `HEAD` cannot be resolved or the worktree contains tracked, untracked or
+submodule changes, so a result from modified source cannot be attributed to an
+older commit. It checks again after execution and rejects the report if the
+commit or worktree changed while Codex or the configured MCP command was running.
+
 The acceptance workflow asks Codex to exercise all nine tools against live public
 Radar data. The MCP process writes a separate privacy-safe JSONL ledger containing
 only tool name, outcome, duration, level and error code. Queries, constraints,

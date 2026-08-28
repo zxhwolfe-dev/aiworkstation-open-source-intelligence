@@ -46,6 +46,28 @@ def _git_head(root: Path) -> str:
     return completed.stdout.strip() if completed.returncode == 0 else ""
 
 
+def _git_worktree_clean(root: Path) -> bool:
+    try:
+        completed = subprocess.run(
+            [
+                "git",
+                "status",
+                "--porcelain=v1",
+                "--untracked-files=all",
+                "--ignore-submodules=none",
+            ],
+            cwd=root.expanduser().resolve(),
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return completed.returncode == 0 and not completed.stdout.strip()
+
+
 def _annotation_summary(tool: Any) -> dict[str, Any]:
     annotations = getattr(tool, "annotations", None)
     return {
@@ -91,6 +113,7 @@ async def smoke_remote_endpoint(
     locale: str = "en",
     profile: str = "standard",
     candidate_commit: str = "",
+    candidate_worktree_clean: bool = False,
 ) -> dict[str, Any]:
     """Run a privacy-safe standard or public Hosted smoke."""
 
@@ -214,6 +237,7 @@ async def smoke_remote_endpoint(
             "schema_version": schema_version,
             "generated_at": utc_now_iso(),
             "commit": str(candidate_commit or "").strip().lower(),
+            "worktree_clean": candidate_worktree_clean if _is_hosted(profile) else None,
             "profile": profile,
             "endpoint": url,
             "protocol_version": str(getattr(client, "protocol_version", "") or ""),
@@ -257,8 +281,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         url = validate_mcp_endpoint(args.url, allow_http_localhost=args.profile == "standard")
         candidate_commit = _git_head(args.root)
+        candidate_worktree_clean = _git_worktree_clean(args.root)
         if _is_hosted(args.profile) and not candidate_commit:
             raise ValueError("Hosted evidence requires a Git candidate commit")
+        if _is_hosted(args.profile) and not candidate_worktree_clean:
+            raise ValueError("Hosted evidence requires a clean candidate worktree")
         report = asyncio.run(
             smoke_remote_endpoint(
                 url,
@@ -266,6 +293,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 locale=args.locale,
                 profile=args.profile,
                 candidate_commit=candidate_commit,
+                candidate_worktree_clean=candidate_worktree_clean,
             )
         )
     except Exception as exc:

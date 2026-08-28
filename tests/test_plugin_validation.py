@@ -16,7 +16,11 @@ class PluginValidationTests(unittest.TestCase):
 
         self.assertTrue(report["local_skills_ready"])
         self.assertTrue(report["mcp_configuration_bundled"])
+        self.assertTrue(report["skill_agent_dependency_ready"])
         self.assertTrue(report["public_submission_ready"])
+        self.assertTrue(report["public_submission_metadata_ready"])
+        self.assertEqual(report["readiness_scope"], "offline_metadata_only")
+        self.assertFalse(report["external_checks_performed"])
         self.assertEqual(report["summary"]["errors"], 0)
         rendered = " ".join(report["warnings"])
         self.assertNotIn("software license", rendered)
@@ -134,16 +138,43 @@ class PluginValidationTests(unittest.TestCase):
         self.assertFalse(report["local_skills_ready"])
         self.assertTrue(any("must match directory" in value for value in report["errors"]))
 
+    def test_skill_agent_dependency_is_required_and_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self._write_minimal_package(root)
+            agent_path = (
+                root
+                / "skills"
+                / "ai-open-source-intelligence"
+                / "agents"
+                / "openai.yaml"
+            )
+            agent_path.unlink()
+            missing = validate_plugin_package(root)
+            self.assertFalse(missing["skill_agent_dependency_ready"])
+            self.assertFalse(missing["local_skills_ready"])
+
+            self._write_skill_agent_config(root)
+            content = agent_path.read_text(encoding="utf-8").replace(
+                "https://mcp.aiworkstation.cn/mcp",
+                "https://example.com/mcp",
+            )
+            agent_path.write_text(content, encoding="utf-8")
+            drifted = validate_plugin_package(root)
+
+        self.assertFalse(drifted["skill_agent_dependency_ready"])
+        self.assertIn("canonical implicit Skill", " ".join(drifted["errors"]))
+
     @staticmethod
     def _write_minimal_package(
         root: Path,
         *,
         manifest_overrides: dict[str, object] | None = None,
-        skill_name: str = "directory-name",
+        skill_name: str = "ai-open-source-intelligence",
     ) -> None:
         (root / ".codex-plugin").mkdir(parents=True)
         (root / ".agents" / "plugins").mkdir(parents=True)
-        skill_dir = root / "skills" / "directory-name"
+        skill_dir = root / "skills" / "ai-open-source-intelligence"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text(
             f"---\nname: {skill_name}\ndescription: Example workflow.\n---\n",
@@ -187,6 +218,36 @@ class PluginValidationTests(unittest.TestCase):
         }
         (root / ".agents" / "plugins" / "marketplace.json").write_text(
             json.dumps(marketplace), encoding="utf-8"
+        )
+        PluginValidationTests._write_skill_agent_config(root)
+
+    @staticmethod
+    def _write_skill_agent_config(root: Path) -> None:
+        agent_dir = (
+            root
+            / "skills"
+            / "ai-open-source-intelligence"
+            / "agents"
+        )
+        agent_dir.mkdir(parents=True, exist_ok=True)
+        (agent_dir / "openai.yaml").write_text(
+            """interface:
+  display_name: "AI Open Source Intelligence"
+  short_description: "Evidence-backed open-source AI research"
+  default_prompt: "Use $ai-open-source-intelligence to research open-source AI projects."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "ai_open_source_intelligence"
+      description: "Nine read-only AI Open Source Radar tools"
+      transport: "streamable_http"
+      url: "https://mcp.aiworkstation.cn/mcp"
+
+policy:
+  allow_implicit_invocation: true
+""",
+            encoding="utf-8",
         )
 
 
