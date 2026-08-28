@@ -32,12 +32,14 @@ Commit: 7b92e463a1da567afd5d1310601afdf1c6674646
 Image:  sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
 ```
 
-## Current stabilization work
+## Current v0.3.x stabilization work
 
 - [x] Align active docs to one Skill, nine tools and deployed Hosted status
 - [x] Document ChatGPT Developer mode, Codex Hosted MCP and PyPI installation
 - [x] Replace the broken plugin Terms URL
 - [x] Prepare the `v0.3.1` complete Plugin with bundled Hosted MCP configuration
+- [x] Prepare `v0.3.2` hard-constraint revalidation, evidence-aware comparison,
+  deterministic fallback discovery and stricter public probes
 - [x] Merge the complete-Plugin candidate through PR #26 at
   `6f53bb68536add061afde8ccd8ee5b7b1eb31671`
 - [x] Align directory copy, starter prompts and required square Plugin assets

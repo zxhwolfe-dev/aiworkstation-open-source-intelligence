@@ -47,13 +47,13 @@ class CurrentDocumentationTests(unittest.TestCase):
         content = (self.ROOT / "docs/QUICKSTART.md").read_text(encoding="utf-8")
         self.assertIn("https://mcp.aiworkstation.cn/mcp", content)
         self.assertIn("Authentication: No Authentication", content)
-        self.assertIn("aiworkstation-open-source-intelligence[mcp]==0.3.1", content)
+        self.assertIn("aiworkstation-open-source-intelligence[mcp]==0.3.2", content)
         self.assertIn("codex plugin marketplace add", content)
         self.assertIn("get_radar_overview", content)
         self.assertIn("browse_radar_projects", content)
         self.assertIn("browse_radar_skills", content)
         self.assertIn("single install includes both", content)
-        self.assertIn("--ref v0.3.1", content)
+        self.assertIn("--ref v0.3.2", content)
 
     def test_current_package_documents_one_install_without_rewriting_v030(self) -> None:
         manifest = (self.ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8")
@@ -67,7 +67,7 @@ class CurrentDocumentationTests(unittest.TestCase):
     def test_current_docs_distinguish_hosted_runtime_from_directory_approval(self) -> None:
         faq = (self.ROOT / "docs/FAQ.md").read_text(encoding="utf-8")
         submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(encoding="utf-8")
-        self.assertIn("Yes. `v0.3.1` is deployed", faq)
+        self.assertIn("Yes. `v0.3.2` is deployed", faq)
         self.assertIn("not yet submitted or approved", submission)
 
     def test_submission_pack_tracks_current_official_skill_and_review_contract(self) -> None:

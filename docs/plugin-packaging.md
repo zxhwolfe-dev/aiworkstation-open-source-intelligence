@@ -8,8 +8,9 @@ connection. The remote MCP runtime remains independently deployed and is not
 embedded in the archive.
 
 The published `v0.3.0` archive is an immutable historical Skills-only artifact.
-This complete package uses the `v0.3.1` patch identity rather than rebuilding
-or replacing `v0.3.0`.
+The complete package was introduced in `v0.3.1`; the current evidence and
+constraint-verification fixes use the `v0.3.2` patch identity. Neither release
+rebuilds or replaces `v0.3.0`.
 
 Package identity is read from `.codex-plugin/plugin.json`; its version must equal
 the Python runtime, wheel metadata and Changelog. The repository marketplace

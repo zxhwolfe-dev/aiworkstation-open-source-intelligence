@@ -109,6 +109,18 @@ ChatGPT / Codex 的模型
 
 `data` 里出现一个字段不代表它已经是“已验证事实”。License 证据更严格，并且只是技术证据，不是法律意见。
 
+需求型工具通过 MCP 公开真实的 typed constraint 契约：
+
+```json
+{"id":"web_ui","value":true,"polarity":"required"}
+```
+
+正式匹配会再次使用项目详情证据核验。README 直接片段可以核验 Docker、
+自托管、浏览器 UI 和低/零代码等窄事实；没有证据的硬条件会成为近似候选的
+blocker。License 标签只作为 `observed_license_label` 返回，只有 LICENSE
+类直接来源才能生成已核验的 `license` 事实。响应观测时间与底层证据更新时间
+分别展示，不再混称为“快照时间”。
+
 ## 返回内容中的官方入口
 
 每个 MCP 工具结果都会在：
@@ -161,7 +173,7 @@ https://mcp.aiworkstation.cn/mcp
 
 ## 现在如何使用
 
-已发布的 `v0.3.1` Plugin 把统一 Skill 与生产 Hosted MCP 配置打在一起。
+已发布的 `v0.3.2` Plugin 把统一 Skill 与生产 Hosted MCP 配置打在一起。
 Codex 与 ChatGPT 桌面版的 Codex Host 可从一个锁定版本的 Marketplace 条目
 同时安装两者；ChatGPT 公共目录仍在等待审核。当前可用方式：
 
@@ -172,13 +184,13 @@ Codex 与 ChatGPT 桌面版的 Codex Host 可从一个锁定版本的 Marketplac
 
 ```bash
 python -m pip install \
-  "aiworkstation-open-source-intelligence[mcp]==0.3.1"
+  "aiworkstation-open-source-intelligence[mcp]==0.3.2"
 ```
 
 具体步骤见[快速开始](docs/QUICKSTART.md)，发布资产与校验和见
-[v0.3.1 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.1)。
+[v0.3.2 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.2)。
 不可变的 `v0.3.0` 压缩包仍是旧的 Skills-only 制品；完整 Plugin 使用
-`v0.3.1` 补丁版本发布，不能覆盖重建 `v0.3.0`。
+当前 `v0.3.2` 补丁版本发布，不能覆盖重建 `v0.3.0`。
 
 ## 本地开发
 

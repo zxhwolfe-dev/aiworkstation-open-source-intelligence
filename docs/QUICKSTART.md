@@ -1,13 +1,13 @@
 # Quickstart
 
-AI Workstation Open Source Intelligence `v0.3.1` is the published
+AI Workstation Open Source Intelligence `v0.3.2` is the published
 complete-Plugin pre-release: one user-facing Skill plus nine anonymous,
 read-only Hosted MCP tools.
 
 The repository Plugin now bundles the Skill and the Hosted MCP connection in a
 single package for Codex and the ChatGPT desktop Codex host. The immutable
 `v0.3.0` release archive predates this packaging change, so the complete package
-uses `v0.3.1` instead of rebuilding `v0.3.0`. The public
+uses a newer patch release instead of rebuilding `v0.3.0`. The public
 ChatGPT directory submission is not yet approved; until then, ChatGPT web users
 can still use the MCP endpoint directly in Developer mode.
 
@@ -48,7 +48,7 @@ Add the version-pinned repository marketplace:
 ```bash
 codex plugin marketplace add \
   zxhwolfe-dev/aiworkstation-open-source-intelligence \
-  --ref v0.3.1
+  --ref v0.3.2
 codex plugin marketplace list
 ```
 
@@ -66,7 +66,7 @@ on the same Codex host share the installed Plugin configuration. See the
 official [Plugin packaging documentation](https://developers.openai.com/plugins/build/plugins).
 
 The immutable `v0.3.0` Marketplace entry is Skills-only. Users intentionally
-pinned to that tag must either upgrade to `v0.3.1` or add the
+pinned to that tag must either upgrade to `v0.3.2` or add the
 production Hosted MCP manually:
 
 ```toml
@@ -117,7 +117,7 @@ integration development:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install \
-  "aiworkstation-open-source-intelligence[mcp]==0.3.1"
+  "aiworkstation-open-source-intelligence[mcp]==0.3.2"
 ```
 
 Inspect or call the deterministic offline provider:
@@ -168,6 +168,15 @@ configuration.
 - Design an open-source stack for internal document question answering and identify the biggest compatibility unknown.
 - Find a project that is cloud-only, fully offline and requires no local installation; return an explicit no-match if the constraints conflict.
 
+Typed constraints use exactly `id`, `value`, and `polarity`:
+
+```json
+[{"id":"self_hosted","value":true,"polarity":"required"},{"id":"low_code","value":true,"polarity":"preferred"}]
+```
+
+`polarity` is one of `required`, `preferred`, or `excluded`. The runtime MCP
+schema publishes these fields and values directly.
+
 ## Result and safety model
 
 Every successful tool response separates:
@@ -184,4 +193,9 @@ risks
 - The tools are read-only and never install or execute third-party repository code.
 - Missing or ambiguous license evidence is not permission and is not legal advice.
 - Hard requirements are not silently weakened to manufacture a match.
+- Formal search and alternative results are rechecked against direct
+  per-condition evidence; unresolved candidates appear as near matches with
+  blockers.
+- `response_observed_at` is not the same as source freshness or snapshot
+  creation time.
 - The current Skill/MCP path does not call an AI Workstation server-side model.

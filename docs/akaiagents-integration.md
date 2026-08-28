@@ -109,9 +109,9 @@ including:
 - `near_matches`, `relaxation_options` and `relaxation_context`
 - `catalog_status`, `retrieval_status` and degradation indicators
 
-Near matches must remain outside formal recommendations, contain exactly one
-blocking constraint and never expose internal evidence IDs, source hashes or
-publication versions. A no-result response is accepted only when the evidence
+Near matches must remain outside formal recommendations, contain one or more
+explicit blocking constraints and never expose internal evidence IDs, source
+hashes or publication versions. A no-result response is accepted only when the evidence
 index is available/explicitly partial and a public no-match reason is present.
 
 ## Production adapter mapping

@@ -159,9 +159,9 @@ recommendations; internal fields do not leak.
 
 ### Selector no-match result
 
-Confirm there is an explicit `no_match_reason`, any near match has exactly one
-`conflict` or `unverified` blocker, no more than three near matches are exposed,
-and hard requirements are never silently relaxed.
+Confirm there is an explicit `no_match_reason`, every near match has one to
+twelve explicit blockers using a supported evidence status, no more than three
+near matches are exposed, and hard requirements are never silently relaxed.
 
 ## 5. Test the local MCP workflow from Codex
 
@@ -225,7 +225,7 @@ osi-mcp-http --check-config
 Build the exact candidate container:
 
 ```bash
-docker build --build-arg OSI_IMAGE_COMMIT="$(git rev-parse HEAD)" -t aiworkstation-osi-mcp:0.3.0 .
+docker build --build-arg OSI_IMAGE_COMMIT="$(git rev-parse HEAD)" -t aiworkstation-osi-mcp:0.3.2 .
 docker compose -f compose.public-hosted.example.yml config
 ```
 

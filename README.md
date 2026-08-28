@@ -108,6 +108,19 @@ Every tool result separates:
 
 A value in `data` is not automatically a verified fact. License evidence is deliberately stricter and is technical evidence, not legal advice.
 
+Requirement tools publish the actual typed constraint contract through MCP:
+
+```json
+{"id":"web_ui","value":true,"polarity":"required"}
+```
+
+Formal matches are revalidated against project-detail evidence. README excerpts
+may directly verify narrow Docker, self-hosting, browser UI and low/no-code
+claims; unresolved hard requirements become near-match blockers. A License label
+is exposed only as `observed_license_label` until a direct LICENSE-family source
+supports a verified `license` fact. Response observation time and evidence-source
+freshness are reported separately.
+
 ## Official resources in results
 
 MCP tool results include canonical, non-tracking publisher links under:
@@ -160,7 +173,7 @@ This is intentionally request-based rather than token-based because the nine dat
 
 ## Use it now
 
-The published `v0.3.1` Plugin packages the unified Skill and the production
+The published `v0.3.2` Plugin packages the unified Skill and the production
 Hosted MCP configuration together. Codex and the ChatGPT desktop Codex host can
 install both from one version-pinned marketplace entry. The public ChatGPT
 directory listing is still pending review. Today:
@@ -172,13 +185,13 @@ directory listing is still pending review. Today:
 
 ```bash
 python -m pip install \
-  "aiworkstation-open-source-intelligence[mcp]==0.3.1"
+  "aiworkstation-open-source-intelligence[mcp]==0.3.2"
 ```
 
 See the [Quickstart](docs/QUICKSTART.md) for exact ChatGPT, Codex and Python
-steps and the [v0.3.1 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.1)
+steps and the [v0.3.2 Release](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/releases/tag/v0.3.2)
 for signed-off assets and checksums. The immutable `v0.3.0` archive remains the
-earlier Skills-only artifact; the complete Plugin uses the `v0.3.1` patch
+earlier Skills-only artifact; the complete Plugin uses the current `v0.3.2` patch
 identity rather than replacing it.
 
 ## Local development

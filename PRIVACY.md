@@ -1,6 +1,6 @@
 # Privacy
 
-_Last updated: 2026-08-12_
+_Last updated: 2026-08-28_
 
 ## Current 0.3 product
 
@@ -18,10 +18,9 @@ Operational tool telemetry records tool name, outcome, duration, safe counts,
 error code, and a one-way request-ID fingerprint. It does not record raw
 queries, constraints, project payloads, authorization headers, cookies, or
 credentials. The application does not create a database of MCP inputs or
-results. The reviewed production Compose configuration bounds future container
-recreations to five 10 MiB log files. The current v0.3.0 container still uses
-the host's existing Docker logging configuration; this candidate limit is not
-active until it is applied and verified.
+results. The reviewed production Compose configuration bounds container
+telemetry to five 10 MiB Docker `json-file` logs. This limit is active on the
+current Hosted deployment and is revalidated after each container recreation.
 
 The MCP service receives only the fields sent to a selected tool. It does not
 receive a user's complete ChatGPT/Codex conversation history unless the host

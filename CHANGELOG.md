@@ -4,6 +4,37 @@ All notable pre-release changes are recorded here. Dates refer to repository cha
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-08-28
+
+### Changed
+
+- Published the complete typed-constraint shape through the actual MCP runtime,
+  preserved preferred constraints, and normalized common deployment, Web UI and
+  low-code aliases.
+- Added deterministic directory fallback discovery, claim-level README evidence
+  for self-hosting/Docker/Web UI/low-code conditions, per-candidate constraint
+  evaluations, and post-hydration hard-requirement enforcement.
+- Replaced the comparison placeholder matrix with criterion-specific evidence
+  states and preserved comparison context and per-project freshness.
+- Added discovery-only observed License labels and support for dedicated public
+  `license_evidence` rows without weakening the direct-evidence requirement.
+- Strengthened the public probe, offline fixture replay and bilingual Plugin
+  evaluation corpus so formal candidates must retain typed constraints and
+  satisfy every hard requirement while near matches expose blockers.
+
+### Fixed
+
+- Fixed unresolved `constraint` references in the search and stack-planning
+  manifest schemas and added runtime/manifest schema regression checks.
+- Prevented same-snapshot listing/detail disagreements from entering verified
+  facts and separated response observation time from source freshness.
+- Prevented selector candidates with unknown hard requirements from appearing
+  as formal matches; they now become explicit near matches with blockers.
+- Prevented negated README statements such as unsupported Docker or missing Web
+  UI from being promoted into positive condition evidence.
+- Restricted explicit repository evidence URLs to the candidate repository and
+  used safe upstream commit/ref values when constructing immutable source links.
+
 ## [0.3.1] - 2026-08-28
 
 ### Changed

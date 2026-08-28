@@ -55,6 +55,13 @@ jobs:
           src/aiworkstation_osi/plugin_validation.py
           src/aiworkstation_osi/release_readiness.py
           src/aiworkstation_osi/remote_smoke.py
+          src/aiworkstation_osi/http_provider.py
+          src/aiworkstation_osi/full_radar_provider.py
+          src/aiworkstation_osi/strict_http_provider.py
+          src/aiworkstation_osi/mcp_server.py
+          src/aiworkstation_osi/fixture_validation.py
+          src/aiworkstation_osi/fixture_replay.py
+          src/aiworkstation_osi/probe.py
 
       - name: Audit runtime dependencies
         if: matrix.python-version == '3.12'
@@ -167,7 +174,7 @@ jobs:
           from aiworkstation_osi.mcp_server import build_mcp_server
           from mcp import Client
 
-          assert aiworkstation_osi.__version__ == "0.3.1"
+          assert aiworkstation_osi.__version__ == "0.3.2"
 
           async def check():
               async with Client(build_mcp_server()) as client:
