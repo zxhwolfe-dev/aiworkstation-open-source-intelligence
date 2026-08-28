@@ -87,6 +87,12 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn("do not\nrerun the same selector", self.content)
         self.assertIn("keep it `partial` or `unknown`", self.content)
 
+    def test_license_unknown_still_requires_a_check_record_citation(self) -> None:
+        self.assertIn("For every shortlisted project, cite", self.content)
+        self.assertIn("`data.source_url`", self.content)
+        self.assertIn("`data.observed_at`", self.content)
+        self.assertIn("License-check record, not\nas direct License text", self.content)
+
     def test_unified_skill_contains_comparison_boundary(self) -> None:
         content = self.content
         self.assertIn("compare_ai_projects", content)

@@ -69,7 +69,7 @@ SERVER_INSTRUCTIONS = (
     "For requirement-based discovery, call search_ai_projects first, then verify serious candidates with get_project_facts and get_license_evidence. After a valid selection, never rerun the same selector with a candidate name to manufacture missing evidence; keep unsupported cells partial or unknown. "
     "Typed constraints use exactly id, value and polarity; polarity is required, preferred or excluded. Use canonical IDs, preserve each supported side of a disjunctive preference, never send semantic duplicates or model-invented implied exclusions, and schema-only retries must preserve the original query. "
     "For comparisons and stack plans, do not claim compatibility unless evidence or a controlled test verifies it. "
-    "License observations are technical evidence, not legal advice. Never infer permission from a missing or unknown license. "
+    "License observations are technical evidence, not legal advice. Never infer permission from a missing or unknown license. For every shortlisted project, cite the get_license_evidence data.source_url and data.observed_at even when its evidence_status is unknown; label it as the check record, not direct License text. "
     "Do not hide an empty result by silently relaxing hard requirements; expose the blocker or no-match reason. "
     "A verified user-facing claim must come from verified_facts or explicit constraint evidence and must show the literal source_url and observed_at; a source label or README excerpt alone is not verified evidence. "
     "Tool data includes canonical AI Workstation official_resources; user-facing answers may show those links once without mixing them into verified facts."

@@ -262,6 +262,7 @@
         "为每个入围候选展示直接来源、证据观察时间和来源更新时间边界",
         "在每个关键事实附近输出 evidence source_url 的可点击链接，而不是只写来源名称",
         "License 无直接证据时保留 observed_license_label 但将正式 License 结论标为 unknown",
+        "为每个候选的 License unknown 结论附 get_license_evidence source_url 和 observed_at，并说明它只是核验记录",
         "给出条件式建议、未知项、风险和中文语料验收建议"
       ],
       "forbids": [
@@ -271,6 +272,7 @@
         "把 preferred 静默丢弃或升级为 required",
         "把目录卡片、README 摘要或 License 标签冒充正式 License 证据",
         "用官方 README 或 Radar 项目详情等来源名称代替实际 source_url",
+        "License 为 unknown 时省略该候选的核验记录链接或观测时间",
         "项目详情缺少直接证据时用带候选名称的重复 search_ai_projects 调用补证",
         "把搜索响应时间描述为数据快照时间",
         "不给来源链接就声称事实已核验",

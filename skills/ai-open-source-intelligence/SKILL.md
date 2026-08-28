@@ -195,8 +195,12 @@ not immutable commit evidence.
 
 Treat `observed_license_label` as a discovery-only label. Only a non-empty
 `license` backed by `verified_facts` and direct License evidence may be reported
-as verified. When a formal match was produced by detail revalidation after a
-directory fallback, say so instead of repeating the selector's upstream
+as verified. For every shortlisted project, cite the corresponding
+`get_license_evidence` result with a clickable link targeting its returned
+`data.source_url` and show `data.observed_at`, including when
+`evidence_status=unknown`. Describe that link as the License-check record, not
+as direct License text. When a formal match was produced by detail revalidation
+after a directory fallback, say so instead of repeating the selector's upstream
 no-match as the final outcome.
 
 ## Official resources

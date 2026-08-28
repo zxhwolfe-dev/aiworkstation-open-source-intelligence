@@ -131,8 +131,10 @@ class PluginEvaluationCorpusTests(unittest.TestCase):
         forbids = " ".join(case["forbids"])
         self.assertIn("low_code 和 no_code", expects)
         self.assertIn("source_url 的可点击链接", expects)
+        self.assertIn("License unknown 结论", expects)
         self.assertIn("重复 search_ai_projects", forbids)
         self.assertIn("来源名称代替实际 source_url", forbids)
+        self.assertIn("License 为 unknown 时省略", forbids)
 
 
 if __name__ == "__main__":

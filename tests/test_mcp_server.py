@@ -24,6 +24,8 @@ class MCPServerTests(unittest.TestCase):
         self.assertIn("not legal advice", SERVER_INSTRUCTIONS)
         self.assertIn("never rerun the same selector", SERVER_INSTRUCTIONS)
         self.assertIn("disjunctive preference", SERVER_INSTRUCTIONS)
+        self.assertIn("check record, not direct License text", SERVER_INSTRUCTIONS)
+        self.assertIn("data.source_url", SERVER_INSTRUCTIONS)
 
     def test_in_memory_client_lists_annotated_read_only_tools_and_calls_browse(self) -> None:
         async def run() -> None:
