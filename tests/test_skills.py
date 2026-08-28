@@ -61,6 +61,24 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn("observed_at", content)
         self.assertIn("`data` is not automatically verified", content)
         self.assertIn("`generated_at` is result-generation time", content)
+        self.assertIn("literal,\nclickable Markdown link", content)
+        self.assertIn("without the URL is not a citation", content)
+        self.assertIn("Do not place such context in a “verified facts” section", content)
+
+    def test_requirement_constraints_have_a_routed_canonical_reference(self) -> None:
+        reference = (
+            self.ROOT
+            / "skills"
+            / "ai-open-source-intelligence"
+            / "references"
+            / "constraint-schema.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("references/constraint-schema.md", self.content)
+        self.assertIn("Do not encode one requirement twice", self.content)
+        self.assertIn("do not add an exclusion", self.content)
+        self.assertIn("Docker or Docker Compose", reference)
+        self.assertIn('{"id":"docker","value":true,"polarity":"required"}', reference)
+        self.assertIn("Run the corrected selection before", reference)
 
     def test_unified_skill_contains_comparison_boundary(self) -> None:
         content = self.content

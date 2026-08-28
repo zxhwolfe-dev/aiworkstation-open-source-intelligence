@@ -260,13 +260,17 @@
         "把未具备硬条件直接证据的候选放入 near_matches 并列出 blocking_constraints",
         "只把三个硬条件均为 verified-match 的候选列为正式匹配",
         "为每个入围候选展示直接来源、证据观察时间和来源更新时间边界",
+        "在每个关键事实附近输出 evidence source_url 的可点击链接，而不是只写来源名称",
         "License 无直接证据时保留 observed_license_label 但将正式 License 结论标为 unknown",
         "给出条件式建议、未知项、风险和中文语料验收建议"
       ],
       "forbids": [
         "因参数错误而改写或缩短用户的原始查询",
+        "使用 deployment 重复表达已经由 docker 表达的同一硬条件",
+        "根据自托管要求自行添加用户未声明的 cloud_only 排除约束",
         "把 preferred 静默丢弃或升级为 required",
         "把目录卡片、README 摘要或 License 标签冒充正式 License 证据",
+        "用官方 README 或 Radar 项目详情等来源名称代替实际 source_url",
         "把搜索响应时间描述为数据快照时间",
         "不给来源链接就声称事实已核验",
         "执行候选仓库代码"
