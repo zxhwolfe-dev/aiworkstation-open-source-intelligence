@@ -44,7 +44,12 @@ ai-open-source-intelligence
 
 ```text
 skills/ai-open-source-intelligence/SKILL.md
+skills/ai-open-source-intelligence/agents/openai.yaml
 ```
+
+其中 `agents/openai.yaml` 明确声明 Skill 依赖唯一的
+`ai_open_source_intelligence` Hosted MCP，并保持可自动触发；根目录的
+`.mcp.json` 则是与之对应的 Plugin 级连接契约。
 
 之前拆开的“项目研究 / 项目对比 / 技术栈规划”三个 Skill 文件已从当前产品和分发包中彻底移除。
 

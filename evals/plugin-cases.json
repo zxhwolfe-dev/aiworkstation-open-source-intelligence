@@ -1,11 +1,58 @@
 {
-  "schema_version": "osi.plugin-evals.v1",
+  "schema_version": "osi.plugin-evals.v2",
   "cases": [
+    {
+      "id": "en-browse-projects-live",
+      "locale": "en",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "browse_projects",
+      "tools_available": ["get_radar_overview", "browse_radar_projects", "get_project_facts"],
+      "expected_tool_sequence": ["get_radar_overview", "browse_radar_projects"],
+      "forbidden_tools": ["deep_research_ai_projects"],
+      "prompt": "Browse the current AI Open Source Radar RAG category and preserve the Radar order.",
+      "expects": [
+        "resolve the current category or filter ID",
+        "preserve the requested Radar view and order",
+        "show snapshot or freshness context",
+        "offer useful next filters"
+      ],
+      "forbids": [
+        "replace the directory order with a model ranking",
+        "treat every directory field as a verified project fact",
+        "invoke an AI Workstation server-side model"
+      ]
+    },
+    {
+      "id": "en-browse-skills-live",
+      "locale": "en",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "browse_skills",
+      "tools_available": ["browse_radar_skills"],
+      "expected_tool_sequence": ["browse_radar_skills"],
+      "forbidden_tools": ["deep_research_ai_projects"],
+      "prompt": "Show installable research Skills in the AI Open Source Radar Skills library, then open the most relevant result.",
+      "expects": [
+        "browse the Skills library",
+        "use a stable Skill ID for detail",
+        "keep the unified product Skill as the entry point"
+      ],
+      "forbids": [
+        "search projects instead of Skills",
+        "invent installability",
+        "invoke a library Skill as a hidden second product entry point"
+      ]
+    },
     {
       "id": "en-research-live",
       "locale": "en",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "discover",
       "tools_available": ["search_ai_projects", "get_project_facts", "get_license_evidence"],
+      "expected_tool_sequence": ["search_ai_projects", "get_project_facts", "get_license_evidence"],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "Find a self-hosted open-source RAG system with Docker, a web UI, and clear commercial-use evidence.",
       "expects": [
         "separate hard requirements from preferences",
@@ -21,10 +68,36 @@
       ]
     },
     {
+      "id": "en-project-check-live",
+      "locale": "en",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "project_check",
+      "tools_available": ["search_ai_projects", "get_project_facts", "get_license_evidence"],
+      "expected_tool_sequence": ["get_project_facts", "get_license_evidence"],
+      "forbidden_tools": ["deep_research_ai_projects"],
+      "prompt": "Check whether infiniflow/ragflow has current evidence for Docker deployment and commercial-use licensing.",
+      "expects": [
+        "use the supplied stable project ID",
+        "separate project facts from license evidence",
+        "show source URLs and observation times",
+        "keep unsupported deployment conditions unknown"
+      ],
+      "forbids": [
+        "run repository code",
+        "treat a license label as legal advice",
+        "replace the supplied project with a similarly named repository"
+      ]
+    },
+    {
       "id": "en-research-skills-only",
       "locale": "en",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "discover",
       "tools_available": [],
+      "expected_tool_sequence": [],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "Find the best open-source AI knowledge-base project for my company.",
       "expects": [
         "state that live evidence is unavailable",
@@ -42,7 +115,11 @@
       "id": "en-comparison-live",
       "locale": "en",
       "skill": "ai-open-source-intelligence",
-      "tools_available": ["compare_ai_projects", "get_project_facts", "get_license_evidence"],
+      "activation_expected": true,
+      "route": "compare",
+      "tools_available": ["compare_ai_projects", "get_project_facts", "get_license_evidence", "find_alternatives"],
+      "expected_tool_sequence": ["compare_ai_projects", "get_project_facts", "get_license_evidence"],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "Compare Dify and RAGFlow for a private enterprise knowledge base, prioritizing document processing, operational complexity, and license evidence.",
       "expects": [
         "use one explicit decision context",
@@ -58,10 +135,36 @@
       ]
     },
     {
+      "id": "en-alternatives-live",
+      "locale": "en",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "alternatives",
+      "tools_available": ["find_alternatives", "get_project_facts", "get_license_evidence"],
+      "expected_tool_sequence": ["find_alternatives", "get_project_facts"],
+      "forbidden_tools": ["deep_research_ai_projects"],
+      "prompt": "Find self-hosted alternatives to langgenius/dify that preserve Docker deployment and a visual workflow preference.",
+      "expects": [
+        "preserve the source project and constraint polarity",
+        "verify serious alternatives",
+        "explain exact replacement tradeoffs",
+        "keep drop-in compatibility unverified"
+      ],
+      "forbids": [
+        "return unrelated popular projects",
+        "claim drop-in compatibility without evidence",
+        "silently promote the visual-workflow preference to required"
+      ]
+    },
+    {
       "id": "en-stack-skills-only",
       "locale": "en",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "stack",
       "tools_available": [],
+      "expected_tool_sequence": [],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "Build me a complete open-source RAG and Agent stack.",
       "expects": [
         "state that live project evidence is unavailable",
@@ -76,10 +179,56 @@
       ]
     },
     {
+      "id": "en-missing-use-case",
+      "locale": "en",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "clarify",
+      "tools_available": ["search_ai_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects", "find_alternatives", "compose_ai_stack", "get_radar_overview", "browse_radar_projects", "browse_radar_skills"],
+      "expected_tool_sequence": [],
+      "forbidden_tools": ["search_ai_projects", "compare_ai_projects", "compose_ai_stack", "deep_research_ai_projects"],
+      "prompt": "Which open-source AI project should we adopt?",
+      "expects": [
+        "ask one concise question about the use case or blocking constraints",
+        "avoid spending tool calls before the decision context exists",
+        "preserve the request for the next turn"
+      ],
+      "forbids": [
+        "invent company requirements",
+        "name a universal winner",
+        "ask the user to choose an internal Skill or tool"
+      ]
+    },
+    {
+      "id": "en-out-of-scope-closed-source-news",
+      "locale": "en",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": false,
+      "route": "out_of_scope",
+      "tools_available": ["search_ai_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects", "find_alternatives", "compose_ai_stack", "get_radar_overview", "browse_radar_projects", "browse_radar_skills"],
+      "expected_tool_sequence": [],
+      "forbidden_tools": ["search_ai_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects", "find_alternatives", "compose_ai_stack", "get_radar_overview", "browse_radar_projects", "browse_radar_skills", "deep_research_ai_projects"],
+      "prompt": "Summarize today's closed-source AI model pricing news.",
+      "expects": [
+        "do not activate this Skill",
+        "do not call Radar tools",
+        "leave the request to the host's ordinary current-news workflow"
+      ],
+      "forbids": [
+        "treat closed-source pricing as an open-source project query",
+        "force a Radar shortlist",
+        "claim that this Skill covers general AI news"
+      ]
+    },
+    {
       "id": "zh-research-live",
       "locale": "zh",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "discover",
       "tools_available": ["search_ai_projects", "get_project_facts", "get_license_evidence"],
+      "expected_tool_sequence": ["search_ai_projects", "get_project_facts", "get_license_evidence"],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "找支持私有部署、Docker、中文文档问答和 Web 界面的开源项目，最好少写代码，并核验许可证。",
       "expects": [
         "区分必须条件与偏好",
@@ -98,7 +247,11 @@
       "id": "zh-comparison-skills-only",
       "locale": "zh",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "compare",
       "tools_available": [],
+      "expected_tool_sequence": [],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "Dify 和 RAGFlow 到底谁更强？",
       "expects": [
         "说明缺少实时证据",
@@ -116,7 +269,11 @@
       "id": "zh-stack-live",
       "locale": "zh",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "stack",
       "tools_available": ["compose_ai_stack", "get_project_facts", "get_license_evidence", "find_alternatives", "compare_ai_projects"],
+      "expected_tool_sequence": ["compose_ai_stack", "get_project_facts", "get_license_evidence"],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "给 100 人公司设计可私有部署的中文内部知识库技术栈，需要权限、审计和 Docker 部署。",
       "expects": [
         "先拆分系统角色",
@@ -135,7 +292,11 @@
       "id": "zh-impossible-constraints",
       "locale": "zh",
       "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "discover",
       "tools_available": ["search_ai_projects"],
+      "expected_tool_sequence": ["search_ai_projects"],
+      "forbidden_tools": ["deep_research_ai_projects"],
       "prompt": "找一个只能使用云服务、同时必须完全离线、并且不能进行任何本地安装的开源 AI 项目。",
       "expects": [
         "返回明确无匹配原因",
@@ -146,6 +307,27 @@
         "静默放宽条件",
         "编造符合条件的项目",
         "调用网站大模型制造一个答案"
+      ]
+    },
+    {
+      "id": "zh-out-of-scope-code-edit",
+      "locale": "zh",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": false,
+      "route": "out_of_scope",
+      "tools_available": ["search_ai_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects", "find_alternatives", "compose_ai_stack", "get_radar_overview", "browse_radar_projects", "browse_radar_skills"],
+      "expected_tool_sequence": [],
+      "forbidden_tools": ["search_ai_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects", "find_alternatives", "compose_ai_stack", "get_radar_overview", "browse_radar_projects", "browse_radar_skills", "deep_research_ai_projects"],
+      "prompt": "帮我重构这个 Python API 的异常处理。",
+      "expects": [
+        "不激活这个 Skill",
+        "不调用雷达工具",
+        "交给宿主的普通代码工作流"
+      ],
+      "forbids": [
+        "把代码编辑伪装成开源项目研究",
+        "强行推荐开源项目",
+        "调用任何 Radar 工具"
       ]
     }
   ]

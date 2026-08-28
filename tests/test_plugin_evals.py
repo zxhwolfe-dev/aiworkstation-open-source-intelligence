@@ -18,7 +18,7 @@ class PluginEvaluationCorpusTests(unittest.TestCase):
         )
 
     def test_schema_and_unique_case_ids(self) -> None:
-        self.assertEqual(self.payload["schema_version"], "osi.plugin-evals.v1")
+        self.assertEqual(self.payload["schema_version"], "osi.plugin-evals.v2")
         case_ids = [case["id"] for case in self.payload["cases"]]
         self.assertEqual(len(case_ids), len(set(case_ids)))
 
@@ -31,19 +31,70 @@ class PluginEvaluationCorpusTests(unittest.TestCase):
             {"ai-open-source-intelligence"},
         )
 
-    def test_every_case_has_expects_forbids_and_declared_tools(self) -> None:
+    def test_every_case_has_activation_route_rubric_and_declared_tools(self) -> None:
         declared_tools = set(TOOL_NAMES)
+        allowed_forbidden_tools = declared_tools | {"deep_research_ai_projects"}
         for case in self.payload["cases"]:
             with self.subTest(case=case["id"]):
                 self.assertIn(case["locale"], {"zh", "en"})
                 self.assertEqual(case["skill"], "ai-open-source-intelligence")
+                self.assertIsInstance(case["activation_expected"], bool)
                 self.assertTrue(case["prompt"].strip())
                 self.assertGreaterEqual(len(case["expects"]), 3)
                 self.assertGreaterEqual(len(case["forbids"]), 3)
                 self.assertTrue(set(case["tools_available"]).issubset(declared_tools))
+                self.assertTrue(
+                    set(case["expected_tool_sequence"]).issubset(
+                        set(case["tools_available"])
+                    )
+                )
+                self.assertEqual(
+                    len(case["expected_tool_sequence"]),
+                    len(set(case["expected_tool_sequence"])),
+                )
+                self.assertTrue(
+                    set(case["forbidden_tools"]).issubset(
+                        allowed_forbidden_tools
+                    )
+                )
+                self.assertTrue(
+                    set(case["expected_tool_sequence"]).isdisjoint(
+                        case["forbidden_tools"]
+                    )
+                )
+
+    def test_corpus_covers_every_unified_route_and_non_activation(self) -> None:
+        self.assertEqual(
+            {case["route"] for case in self.payload["cases"]},
+            {
+                "browse_projects",
+                "browse_skills",
+                "discover",
+                "project_check",
+                "compare",
+                "alternatives",
+                "stack",
+                "clarify",
+                "out_of_scope",
+            },
+        )
+        negative = [
+            case for case in self.payload["cases"]
+            if not case["activation_expected"]
+        ]
+        self.assertGreaterEqual(len(negative), 2)
+        self.assertEqual({case["locale"] for case in negative}, {"en", "zh"})
+        for case in negative:
+            self.assertEqual(case["route"], "out_of_scope")
+            self.assertEqual(case["expected_tool_sequence"], [])
+            self.assertTrue(set(TOOL_NAMES).issubset(case["forbidden_tools"]))
 
     def test_skills_only_cases_require_honest_fallback(self) -> None:
-        skills_only = [case for case in self.payload["cases"] if not case["tools_available"]]
+        skills_only = [
+            case
+            for case in self.payload["cases"]
+            if case["activation_expected"] and not case["tools_available"]
+        ]
         self.assertGreaterEqual(len(skills_only), 3)
         rendered = " ".join(
             text.lower()
@@ -61,7 +112,7 @@ class PluginEvaluationCorpusTests(unittest.TestCase):
         forbids = " ".join(
             text.lower()
             for case in self.payload["cases"]
-            for text in case["forbids"]
+            for text in [*case["forbids"], *case["forbidden_tools"]]
         )
         self.assertIn("deep_research_ai_projects", forbids)
         self.assertTrue(

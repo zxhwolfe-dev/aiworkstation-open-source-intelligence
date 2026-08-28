@@ -44,7 +44,13 @@ The only product Skill is packaged from:
 
 ```text
 skills/ai-open-source-intelligence/SKILL.md
+skills/ai-open-source-intelligence/agents/openai.yaml
 ```
+
+`agents/openai.yaml` makes the Skill's dependency on the canonical
+`ai_open_source_intelligence` Hosted MCP explicit while keeping automatic
+invocation enabled. This is the Skill-level dependency contract; `.mcp.json`
+is the matching Plugin-level connection contract.
 
 The previous split research/comparison/stack Skill files are removed from the current product and distribution bundle.
 

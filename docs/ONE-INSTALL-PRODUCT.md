@@ -188,6 +188,7 @@ There is no current private membership/Premium backend leg in this diagram.
 External/Hosted validation must prove:
 
 - exactly one active Skill in the Plugin package;
+- the Skill's `agents/openai.yaml` dependency matches the bundled `.mcp.json` connection;
 - exact candidate/deployment identity;
 - public HTTPS endpoint;
 - gateway abuse-control policy;

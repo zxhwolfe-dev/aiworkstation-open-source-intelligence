@@ -11,6 +11,10 @@ AI Open Source Intelligence 0.3 由一个统一 Skill 和九个匿名、只读�
 一个 Marketplace 条目安装完整 Plugin。已发布的 `v0.3.0` 压缩包仍是不可变
 的 Skills-only 历史制品，完整包使用 `v0.3.1` 补丁版本，不能覆盖重建。
 
+统一 Skill 自身还通过 `skills/ai-open-source-intelligence/agents/openai.yaml`
+声明唯一的 `streamable_http` Hosted MCP 依赖；它必须与根目录 `.mcp.json`
+保持一致，打包和发布检查会在缺失或漂移时失败关闭。
+
 ChatGPT 网页端在公共目录审核前仍需先注册 Developer-mode MCP 连接；正式
 提交必须选择 **With MCP / Universal / No Authentication**。因此可以对
 Codex Alpha 宣传“一次安装”，但在公共目录审核通过前，不能对所有 ChatGPT

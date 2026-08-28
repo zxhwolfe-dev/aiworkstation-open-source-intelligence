@@ -1,0 +1,15 @@
+interface:
+  display_name: "AI Open Source Intelligence"
+  short_description: "Evidence-backed open-source AI research"
+  default_prompt: "Use $ai-open-source-intelligence to find and verify open-source AI projects for my requirements."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "ai_open_source_intelligence"
+      description: "Nine read-only AI Open Source Radar data and evidence tools"
+      transport: "streamable_http"
+      url: "https://mcp.aiworkstation.cn/mcp"
+
+policy:
+  allow_implicit_invocation: true

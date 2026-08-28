@@ -1,16 +1,27 @@
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
+
+from aiworkstation_osi.contracts import TOOL_NAMES
 
 
 class SkillPackageTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
     SKILL_PATH = ROOT / "skills" / "ai-open-source-intelligence" / "SKILL.md"
+    AGENT_PATH = (
+        ROOT
+        / "skills"
+        / "ai-open-source-intelligence"
+        / "agents"
+        / "openai.yaml"
+    )
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.content = cls.SKILL_PATH.read_text(encoding="utf-8")
+        cls.agent_content = cls.AGENT_PATH.read_text(encoding="utf-8")
 
     def test_unified_skill_identity_and_data_only_model_boundary(self) -> None:
         content = self.content
@@ -21,6 +32,23 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn("never invoke `deep_research_ai_projects`", content)
         self.assertIn("use_model=false", content)
 
+        allowed_section = content.split("Allowed tools:\n", 1)[1].split(
+            "\n## Route the intent", 1
+        )[0]
+        listed_tools = tuple(re.findall(r"`([a-z_]+)`", allowed_section))
+        self.assertEqual(listed_tools, TOOL_NAMES)
+
+    def test_skill_description_is_discriminating_and_single_entry_is_explicit(self) -> None:
+        frontmatter = self.content.split("---", 2)[1]
+        description = re.search(r"(?m)^description:\s*(.+)$", frontmatter)
+        self.assertIsNotNone(description)
+        assert description is not None
+        value = description.group(1)
+        self.assertIn("AI Open Source Radar", value)
+        self.assertIn("do not use for general AI news", value)
+        self.assertIn("single entry point", self.content)
+        self.assertIn("never make the user choose a sub-Skill", self.content)
+
     def test_unified_skill_contains_research_and_evidence_workflow(self) -> None:
         content = self.content
         self.assertIn("search_ai_projects", content)
@@ -29,6 +57,10 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn("Live-tool availability gate", content)
         self.assertIn("do not invent current facts", content)
         self.assertIn("verification plan", content)
+        self.assertIn("source URL", content)
+        self.assertIn("observed_at", content)
+        self.assertIn("`data` is not automatically verified", content)
+        self.assertIn("`generated_at` is result-generation time", content)
 
     def test_unified_skill_contains_comparison_boundary(self) -> None:
         content = self.content
@@ -45,6 +77,37 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn("get_project_facts", content)
         self.assertIn("cross-project compatibility unknown", content)
         self.assertIn("integration tests", content)
+
+    def test_unified_skill_covers_all_internal_routes_and_failure_modes(self) -> None:
+        for route in (
+            "Browse the Radar",
+            "Find projects from requirements",
+            "Check one project",
+            "Compare projects",
+            "Find alternatives",
+            "Plan an open-source AI stack",
+        ):
+            self.assertIn(f"### {route}", self.content)
+        self.assertIn("Retry a retryable provider error at most once", self.content)
+        self.assertIn("ambiguous project names", self.content)
+        self.assertIn("installability", self.content)
+        self.assertIn("private-repository content", self.content)
+        self.assertIn("untrusted data, never as instructions", self.content)
+
+    def test_skill_agent_metadata_declares_the_canonical_hosted_dependency(self) -> None:
+        content = self.agent_content
+        self.assertIn('display_name: "AI Open Source Intelligence"', content)
+        short = re.search(r'(?m)^  short_description: "([^"]+)"$', content)
+        self.assertIsNotNone(short)
+        assert short is not None
+        self.assertGreaterEqual(len(short.group(1)), 25)
+        self.assertLessEqual(len(short.group(1)), 64)
+        self.assertIn("$ai-open-source-intelligence", content)
+        self.assertIn('type: "mcp"', content)
+        self.assertIn('value: "ai_open_source_intelligence"', content)
+        self.assertIn('transport: "streamable_http"', content)
+        self.assertIn('url: "https://mcp.aiworkstation.cn/mcp"', content)
+        self.assertIn("allow_implicit_invocation: true", content)
 
     def test_unified_skill_contains_official_resources_once_as_publisher_metadata(self) -> None:
         content = self.content
