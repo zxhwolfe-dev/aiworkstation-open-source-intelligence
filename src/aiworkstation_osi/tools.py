@@ -6,6 +6,11 @@ import math
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
+from .constraints import (
+    ALLOWED_DEPLOYMENT_VALUES,
+    canonical_constraint_id,
+    semantic_constraint_id,
+)
 from .contracts import (
     TOOL_NAMES,
     ExecutionEffects,
@@ -241,6 +246,7 @@ def _constraints(payload: Mapping[str, Any], field: str = "constraints") -> list
         raise InvalidInputError(f"{field} contains too many constraints", details={"field": field})
     result: list[dict[str, Any]] = []
     seen: set[str] = set()
+    seen_semantics: dict[str, str] = {}
     for index, item in enumerate(raw):
         if not isinstance(item, Mapping):
             raise InvalidInputError(f"{field}[{index}] must be an object", details={"field": field})
@@ -253,6 +259,30 @@ def _constraints(payload: Mapping[str, Any], field: str = "constraints") -> list
         seen.add(identifier)
         polarity = _enum_value(item, "polarity", allowed=("required", "preferred", "excluded"), default="required")
         value = _structured_value(item.get("value"), field=field, location=f"{field}[{index}].value", depth=0, counter=[0])
+        canonical = canonical_constraint_id(identifier)
+        if polarity == "required" and canonical == "deployment":
+            deployment = str(value or "").strip().lower()
+            if deployment not in ALLOWED_DEPLOYMENT_VALUES:
+                raise InvalidInputError(
+                    "Unsupported required deployment value",
+                    details={
+                        "field": f"{field}[{index}].value",
+                        "value": value,
+                        "allowed_deployment_values": list(ALLOWED_DEPLOYMENT_VALUES),
+                    },
+                )
+        semantic_id = semantic_constraint_id(identifier, value)
+        if semantic_id in seen_semantics:
+            raise InvalidInputError(
+                f"{field} contains semantically duplicate constraints",
+                details={
+                    "field": field,
+                    "id": identifier,
+                    "duplicates": seen_semantics[semantic_id],
+                    "canonical_id": semantic_id,
+                },
+            )
+        seen_semantics[semantic_id] = identifier
         result.append({"id": identifier, "value": value, "polarity": polarity})
     return result
 

@@ -69,6 +69,14 @@ class MCPServerTests(unittest.TestCase):
                     set(constraint_schema["required"]),
                     {"id", "value", "polarity"},
                 )
+                self.assertIn(
+                    "semantically duplicate",
+                    constraint_schema["properties"]["id"]["description"],
+                )
+                self.assertIn(
+                    "Required deployment values",
+                    constraint_schema["properties"]["value"]["description"],
+                )
 
                 result = await client.call_tool(
                     "browse_radar_projects",
@@ -79,6 +87,31 @@ class MCPServerTests(unittest.TestCase):
                 assert result.structured_content is not None
                 self.assertEqual(result.structured_content["tool"], "browse_radar_projects")
                 self.assertEqual(result.structured_content["schema_version"], "osi.tool-result.v2")
+
+        asyncio.run(run())
+
+    def test_semantic_duplicate_is_returned_as_invalid_input(self) -> None:
+        async def run() -> None:
+            server = build_mcp_server(create_default_registry())
+            async with Client(server) as client:
+                result = await client.call_tool(
+                    "search_ai_projects",
+                    {
+                        "query": "enterprise RAG",
+                        "constraints": [
+                            {"id": "docker", "value": True, "polarity": "required"},
+                            {"id": "deployment", "value": "docker", "polarity": "required"},
+                        ],
+                    },
+                )
+                self.assertFalse(result.is_error)
+                self.assertIsNotNone(result.structured_content)
+                assert result.structured_content is not None
+                self.assertEqual(result.structured_content["error"]["code"], "INVALID_INPUT")
+                self.assertEqual(
+                    result.structured_content["error"]["details"]["canonical_id"],
+                    "docker",
+                )
 
         asyncio.run(run())
 

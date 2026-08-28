@@ -48,6 +48,37 @@ class ToolRegistryTests(unittest.TestCase):
         self.assertIn("fixture data", payload["unknowns"][0])
         self.assertEqual(payload["risks"][0]["code"], "MOCK_DATA")
 
+    def test_constraints_reject_alias_and_semantic_duplicates(self) -> None:
+        for constraints in (
+            [
+                {"id": "web_ui", "value": True, "polarity": "required"},
+                {"id": "web-ui", "value": True, "polarity": "required"},
+            ],
+            [
+                {"id": "docker", "value": True, "polarity": "required"},
+                {"id": "deployment", "value": "docker", "polarity": "required"},
+            ],
+        ):
+            with self.subTest(constraints=constraints):
+                with self.assertRaises(InvalidInputError) as raised:
+                    self.registry.invoke(
+                        "search_ai_projects",
+                        {"query": "enterprise RAG", "constraints": constraints},
+                    )
+                self.assertIn("semantically duplicate", raised.exception.message)
+
+    def test_required_deployment_rejects_free_form_value_before_provider(self) -> None:
+        with self.assertRaises(InvalidInputError) as raised:
+            self.registry.invoke(
+                "search_ai_projects",
+                {
+                    "query": "enterprise RAG",
+                    "constraints": [{"id": "deployment", "value": "Docker or Docker Compose", "polarity": "required"}],
+                },
+            )
+        self.assertEqual(raised.exception.code, "INVALID_INPUT")
+        self.assertIn("docker", raised.exception.details["allowed_deployment_values"])
+
     def test_radar_overview_exposes_navigation_dimensions(self) -> None:
         payload = invoke_tool("get_radar_overview", {"locale": "en"})
         self.assertEqual(payload["tool"], "get_radar_overview")
@@ -154,7 +185,7 @@ class ToolRegistryTests(unittest.TestCase):
             "search_ai_projects",
             {
                 "query": "private RAG",
-                "constraints": [{"id": "deployment", "value": {"required": ["docker", "self-hosted"]}, "polarity": "required"}, {"id": "budget", "value": 1000, "polarity": "preferred"}, {"id": "offline", "value": True, "polarity": "excluded"}],
+                "constraints": [{"id": "use_case", "value": {"required": ["docker", "self-hosted"]}, "polarity": "preferred"}, {"id": "budget", "value": 1000, "polarity": "preferred"}, {"id": "offline", "value": True, "polarity": "excluded"}],
             },
         )
         self.assertEqual(result.tool, "search_ai_projects")

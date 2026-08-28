@@ -17,8 +17,15 @@ from datetime import timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Mapping, Protocol, Sequence
 
+from .constraints import (
+    ALLOWED_DEPLOYMENT_VALUES,
+    CANONICAL_CONSTRAINT_IDS,
+    FILTER_CONSTRAINTS,
+    QUERY_CONSTRAINTS,
+    canonical_constraint_id,
+)
 from .contracts import Evidence, Recommendation, Risk, VerifiedFact, utc_now_iso
-from .errors import ProviderUnavailableError, UpstreamContractError
+from .errors import InvalidInputError, ProviderUnavailableError, UpstreamContractError
 from .providers import ProviderOutput
 
 DEFAULT_BASE_URL = "https://aiworkstation.cn"
@@ -269,38 +276,6 @@ def _selector_projects(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     return list(deduplicated.values())
 
 
-_CONSTRAINT_ALIASES = {
-    "local": "self_hosted",
-    "self-hosted": "self_hosted",
-    "private_deployment": "self_hosted",
-    "private-deployment": "self_hosted",
-    "on_prem": "self_hosted",
-    "on-prem": "self_hosted",
-    "webui": "web_ui",
-    "web-ui": "web_ui",
-    "low-code": "low_code",
-}
-_QUERY_CONSTRAINTS = {
-    "self_hosted",
-    "docker",
-    "web_ui",
-    "no_code",
-    "low_code",
-    "privacy",
-    "chinese",
-    "free",
-    "python",
-    "cloud_only",
-    "offline_only",
-}
-_FILTER_CONSTRAINTS = {"deployment", "category", "use_case", "resource_type", "license_name", "layer"}
-
-
-def _canonical_constraint_id(value: Any) -> str:
-    rendered = str(value or "").strip().lower()
-    return _CONSTRAINT_ALIASES.get(rendered, rendered)
-
-
 def _constraint_token(key: str, value: Any, *, polarity: str) -> str:
     rendered = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return f"{polarity}:{key}={rendered}"
@@ -320,7 +295,7 @@ def _constraint_plan(constraints: Mapping[str, Any] | Sequence[Mapping[str, Any]
     for entry in entries:
         raw_key = entry.get("id")
         raw_value = entry.get("value")
-        key = _canonical_constraint_id(raw_key)
+        key = canonical_constraint_id(raw_key)
         status = str(entry.get("polarity") or "required").lower()
         if status in {"off", "not_required", "unspecified"}:
             status = "preferred"
@@ -350,12 +325,12 @@ def _constraint_plan(constraints: Mapping[str, Any] | Sequence[Mapping[str, Any]
                 required_keys.add(deployment)
             else:
                 unsupported.append(key)
-        elif key in _FILTER_CONSTRAINTS:
+        elif key in FILTER_CONSTRAINTS:
             if value is not True and str(value).strip():
                 deferred_filters[key] = value
             else:
                 unsupported.append(key)
-        elif key in _QUERY_CONSTRAINTS:
+        elif key in QUERY_CONSTRAINTS:
             query_ids.append(key if value is True else _constraint_token(key, value, polarity="required"))
         else:
             unsupported.append(key)
@@ -425,7 +400,7 @@ def _constraint_entries(
         rows = [dict(row) for row in constraints if isinstance(row, Mapping)]
     normalized: list[dict[str, Any]] = []
     for row in rows:
-        identifier = _canonical_constraint_id(row.get("id"))
+        identifier = canonical_constraint_id(row.get("id"))
         value = row.get("value")
         if identifier == "deployment":
             deployment = str(value or "").strip().lower()
@@ -564,9 +539,13 @@ class AIWorkstationHttpProvider:
     ) -> JsonResponse:
         filters, _query_ids, unsupported = _constraint_plan(constraints)
         if unsupported:
-            raise UpstreamContractError(
+            raise InvalidInputError(
                 "Unsupported required constraint(s)",
-                details={"unsupported_constraints": unsupported},
+                details={
+                    "unsupported_constraints": unsupported,
+                    "allowed_required_constraint_ids": sorted(CANONICAL_CONSTRAINT_IDS),
+                    "allowed_deployment_values": list(ALLOWED_DEPLOYMENT_VALUES),
+                },
             )
         response = self._request(
             "POST",

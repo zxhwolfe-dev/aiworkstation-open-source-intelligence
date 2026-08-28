@@ -33,7 +33,7 @@
             "additionalProperties": false,
             "required": ["id", "value", "polarity"],
             "properties": {
-              "id": {"type": "string", "minLength": 1, "maxLength": 128},
+              "id": {"type": "string", "minLength": 1, "maxLength": 128, "description": "Use one canonical requirement ID; do not send aliases or semantically duplicate constraints."},
               "value": {"$ref": "#/$defs/structuredValue"},
               "polarity": {"enum": ["required", "preferred", "excluded"]}
             }
@@ -41,7 +41,7 @@
         },
         "properties": {
           "query": {"type": "string", "minLength": 1, "maxLength": 4000},
-          "constraints": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/constraint"}, "description": "Typed constraints preserving required, preferred and excluded intent."},
+          "constraints": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/constraint"}, "description": "Typed constraints preserving required, preferred and excluded intent. For Docker or Docker Compose use docker=true; do not add a duplicate deployment constraint or inferred exclusion."},
           "locale": {"enum": ["zh", "en"], "default": "en"},
           "request_id": {"type": "string", "maxLength": 128}
         }
@@ -67,7 +67,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["project_ids"],
-        "$defs": {"structuredValue": {"anyOf": [{"type": "string", "maxLength": 1000}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}, {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/structuredValue"}}, {"type": "object", "maxProperties": 50, "propertyNames": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F]+$"}, "additionalProperties": {"$ref": "#/$defs/structuredValue"}}]}, "constraint": {"type": "object", "additionalProperties": false, "required": ["id", "value", "polarity"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128}, "value": {"$ref": "#/$defs/structuredValue"}, "polarity": {"enum": ["required", "preferred", "excluded"]}}}},
+        "$defs": {"structuredValue": {"anyOf": [{"type": "string", "maxLength": 1000}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}, {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/structuredValue"}}, {"type": "object", "maxProperties": 50, "propertyNames": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F]+$"}, "additionalProperties": {"$ref": "#/$defs/structuredValue"}}]}, "constraint": {"type": "object", "additionalProperties": false, "required": ["id", "value", "polarity"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128, "description": "Use one canonical requirement ID; do not send aliases or semantically duplicate constraints."}, "value": {"$ref": "#/$defs/structuredValue"}, "polarity": {"enum": ["required", "preferred", "excluded"]}}}},
         "properties": {
           "project_ids": {"type": "array", "minItems": 2, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 256}},
           "criteria": {"type": "array", "maxItems": 12, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 256}},
@@ -85,10 +85,10 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["project_id"],
-        "$defs": {"structuredValue": {"anyOf": [{"type": "string", "maxLength": 1000}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}, {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/structuredValue"}}, {"type": "object", "maxProperties": 50, "propertyNames": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F]+$"}, "additionalProperties": {"$ref": "#/$defs/structuredValue"}}]}, "constraint": {"type": "object", "additionalProperties": false, "required": ["id", "value", "polarity"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128}, "value": {"$ref": "#/$defs/structuredValue"}, "polarity": {"enum": ["required", "preferred", "excluded"]}}}},
+        "$defs": {"structuredValue": {"anyOf": [{"type": "string", "maxLength": 1000}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}, {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/structuredValue"}}, {"type": "object", "maxProperties": 50, "propertyNames": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F]+$"}, "additionalProperties": {"$ref": "#/$defs/structuredValue"}}]}, "constraint": {"type": "object", "additionalProperties": false, "required": ["id", "value", "polarity"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128, "description": "Use one canonical requirement ID; do not send aliases or semantically duplicate constraints."}, "value": {"$ref": "#/$defs/structuredValue"}, "polarity": {"enum": ["required", "preferred", "excluded"]}}}},
         "properties": {
           "project_id": {"type": "string", "minLength": 1, "maxLength": 256},
-          "constraints": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/constraint"}},
+          "constraints": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/constraint"}, "description": "Typed constraints preserving user polarity. For Docker or Docker Compose use docker=true without a duplicate deployment constraint."},
           "locale": {"enum": ["zh", "en"], "default": "en"},
           "request_id": {"type": "string", "maxLength": 128}
         }
@@ -102,10 +102,10 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["business_goal"],
-        "$defs": {"structuredValue": {"anyOf": [{"type": "string", "maxLength": 1000}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}, {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/structuredValue"}}, {"type": "object", "maxProperties": 50, "propertyNames": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F]+$"}, "additionalProperties": {"$ref": "#/$defs/structuredValue"}}]}, "constraint": {"type": "object", "additionalProperties": false, "required": ["id", "value", "polarity"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128}, "value": {"$ref": "#/$defs/structuredValue"}, "polarity": {"enum": ["required", "preferred", "excluded"]}}}},
+        "$defs": {"structuredValue": {"anyOf": [{"type": "string", "maxLength": 1000}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}, {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/structuredValue"}}, {"type": "object", "maxProperties": 50, "propertyNames": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001F]+$"}, "additionalProperties": {"$ref": "#/$defs/structuredValue"}}]}, "constraint": {"type": "object", "additionalProperties": false, "required": ["id", "value", "polarity"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128, "description": "Use one canonical requirement ID; do not send aliases or semantically duplicate constraints."}, "value": {"$ref": "#/$defs/structuredValue"}, "polarity": {"enum": ["required", "preferred", "excluded"]}}}},
         "properties": {
           "business_goal": {"type": "string", "minLength": 1, "maxLength": 4000},
-          "constraints": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/constraint"}},
+          "constraints": {"type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/constraint"}, "description": "Typed constraints preserving user polarity. For Docker or Docker Compose use docker=true without a duplicate deployment constraint."},
           "existing_stack": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 256}},
           "locale": {"enum": ["zh", "en"], "default": "en"},
           "request_id": {"type": "string", "maxLength": 128}

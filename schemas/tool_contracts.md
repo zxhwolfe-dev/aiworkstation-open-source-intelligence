@@ -24,6 +24,13 @@ the manifest. Preferences are forwarded separately from hard requirements;
 they never become hard filters. Natural aliases such as `private_deployment`,
 `web-ui`, and `low-code` normalize to stable canonical IDs.
 
+Prefer `self_hosted`, `docker`, `web_ui`, `no_code`, `low_code`, `privacy`,
+`chinese`, `free`, `python`, `cloud_only` and `offline_only` with boolean values.
+Do not send both an alias and its canonical ID or add a logically implied
+constraint that the user did not state. Required `deployment` values are
+limited to `docker`, `self-hosted`, `self_hosted`, `local`, `on-prem` and
+`on_prem`; “Docker or Docker Compose” must be represented as `docker=true`.
+
 ## Successful results
 
 Every tool returns `osi.tool-result.v2` with `data`, `verified_facts`,
@@ -55,6 +62,11 @@ Every transport uses `osi.error.v2`:
 ```json
 {"schema_version":"osi.error.v2","error":{"code":"INVALID_INPUT","message":"...","retryable":false,"details":{}}}
 ```
+
+Unsupported required constraint IDs or values are local request errors and
+return `INVALID_INPUT` with `unsupported_constraints`,
+`allowed_required_constraint_ids` and `allowed_deployment_values`. They are not
+reported as upstream contract failures because no upstream request was made.
 
 Transient capacity exhaustion uses `PROVIDER_OVERLOADED`, is retryable, and
 HTTP transports return 503 with `Retry-After`. Internal exceptions and secrets

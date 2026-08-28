@@ -27,6 +27,19 @@ class ToolManifestAlignmentTests(unittest.TestCase):
                 self.assertIn("additionalProperties", row["input_schema"])
                 self.assertIs(row["input_schema"]["additionalProperties"], False)
 
+    def test_constraint_manifests_warn_against_semantic_duplicates(self) -> None:
+        manifest = json.loads((self.ROOT / "schemas" / "tool-manifest.json").read_text(encoding="utf-8"))
+        by_name = {row["name"]: row for row in manifest["tools"]}
+        for name in ("search_ai_projects", "find_alternatives", "compose_ai_stack"):
+            with self.subTest(tool=name):
+                schema = by_name[name]["input_schema"]
+                constraint = schema["$defs"]["constraint"]
+                self.assertIn(
+                    "semantically duplicate",
+                    constraint["properties"]["id"]["description"],
+                )
+                self.assertIn("Docker or Docker Compose", schema["properties"]["constraints"]["description"])
+
     def test_browse_tool_pagination_limits_match_runtime(self) -> None:
         manifest = json.loads((self.ROOT / "schemas" / "tool-manifest.json").read_text(encoding="utf-8"))
         by_name = {row["name"]: row for row in manifest["tools"]}

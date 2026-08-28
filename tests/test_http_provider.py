@@ -6,7 +6,11 @@ import urllib.error
 from typing import Any, Callable, Mapping
 from unittest.mock import patch
 
-from aiworkstation_osi.errors import ProviderUnavailableError, UpstreamContractError
+from aiworkstation_osi.errors import (
+    InvalidInputError,
+    ProviderUnavailableError,
+    UpstreamContractError,
+)
 from aiworkstation_osi.http_provider import (
     AIWorkstationHttpProvider,
     JsonResponse,
@@ -255,10 +259,28 @@ class HttpProviderTests(unittest.TestCase):
         self.assertIn("Preferred constraints: low-code/visual workflow", seen["query"])
 
     def test_unsupported_required_constraint_fails_explicitly(self) -> None:
-        provider = AIWorkstationHttpProvider("https://example.test", transport=RouterTransport(lambda *args: (200, {})))
-        with self.assertRaises(UpstreamContractError) as raised:
+        transport = RouterTransport(lambda *args: (200, {}))
+        provider = AIWorkstationHttpProvider("https://example.test", transport=transport)
+        with self.assertRaises(InvalidInputError) as raised:
             provider.search_projects({"query": "RAG", "constraints": [{"id": "quantum_only", "value": True, "polarity": "required"}], "locale": "en"})
         self.assertIn("quantum_only", raised.exception.details["unsupported_constraints"])
+        self.assertIn("docker", raised.exception.details["allowed_required_constraint_ids"])
+        self.assertEqual(transport.calls, [])
+
+    def test_free_form_required_deployment_value_is_invalid_input(self) -> None:
+        transport = RouterTransport(lambda *args: (200, {}))
+        provider = AIWorkstationHttpProvider("https://example.test", transport=transport)
+        with self.assertRaises(InvalidInputError) as raised:
+            provider.search_projects(
+                {
+                    "query": "Enterprise RAG",
+                    "constraints": [{"id": "deployment", "value": "Docker or Docker Compose", "polarity": "required"}],
+                    "locale": "en",
+                }
+            )
+        self.assertEqual(raised.exception.code, "INVALID_INPUT")
+        self.assertIn("docker", raised.exception.details["allowed_deployment_values"])
+        self.assertEqual(transport.calls, [])
 
     def test_partial_selector_requires_public_notice(self) -> None:
         def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
