@@ -324,8 +324,8 @@ validation plan with the highest-risk integration tests.
 
 ## Current production and release evidence
 
-These statements describe the deployed and published `v0.3.1` candidate bound
-to commit `12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0`.
+These statements describe the deployed and published `v0.3.2` candidate bound
+to commit `490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd`.
 
 - one unified evidence-backed Skill;
 - nine live read-only Radar tools;
@@ -335,12 +335,12 @@ to commit `12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0`.
 - official AI Workstation/Radar/repository resources in MCP results;
 - anonymous gateway abuse controls;
 - Apache-2.0 public distribution.
-- production `v0.3.1` Hosted MCP deployed from the candidate commit above with
-  GHCR digest `sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`;
+- production `v0.3.2` Hosted MCP deployed from the candidate commit above with
+  GHCR digest `sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48`;
 - English and Chinese hosted-public remote smoke passed with exact nine-tool
   discovery, gateway policy validation and real search for that identity;
 - GitHub Pre-release, six checksum-bound assets, PyPI wheel/sdist and the GHCR
-  image were promoted by release workflow `33140748390`.
+  image were promoted by release workflow `33165395125`.
 
 ## Submission checklist
 
@@ -367,7 +367,7 @@ On 2026-08-28, fresh external checks returned `200` for the English/Chinese
 Website, Radar, Hosted Privacy and Terms pages. After one earlier retryable
 provider outage, the same candidate's bounded workflow rerun passed bilingual
 probes, contract capture, validation, replay and forbidden-key scanning. The
-deployed server now identifies the exact `v0.3.1` commit, and fresh English and
+deployed server now identifies the exact `v0.3.2` commit, and fresh English and
 Chinese hosted-public checks passed nine-tool discovery, annotations, gateway
 policy and real search. Retain these timestamps and rerun the portal's own MCP
 scan immediately before submission because public availability is not a

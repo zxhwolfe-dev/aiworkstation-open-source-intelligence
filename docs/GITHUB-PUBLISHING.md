@@ -66,7 +66,7 @@ Create a 1280×640 social-preview image with:
 The reviewed candidate is [`assets/social-preview.png`](../assets/social-preview.png).
 It is committed for review but must still be uploaded manually in repository
 Settings → General → Social preview. Uploading it is separate from publishing
-the immutable `v0.3.0` archive or the published `v0.3.1` package/runtime.
+the immutable `v0.3.0` archive or the current `v0.3.2` package/runtime.
 
 ## README language surface
 
@@ -194,6 +194,22 @@ digest `sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`
 candidate-bound Hosted validation passed and the previous `v0.3.0` image remains
 available for rollback.
 
+## v0.3.2 evidence-verification release
+
+The guarded workflow published `v0.3.2` as a pre-release from exact commit
+`490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd` in run
+[`33165395125`](https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/actions/runs/33165395125).
+The GitHub Release contains six checksum-bound assets; its wheel and sdist
+SHA-256 values exactly match PyPI. The commit-addressed GHCR image was promoted
+and deployed with digest
+`sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48`.
+
+Candidate CI (`33165271854`), bilingual live-contract validation
+(`33165271896`), Radar browse validation (`33165271956`), real Codex nine-tool
+acceptance, and post-cutover bilingual Hosted smoke all passed for the same
+commit. The immediate rollback target is the retained `v0.3.1` digest
+`sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`.
+
 ## After publishing
 
 - pin the release announcement in Discussions;
@@ -201,5 +217,5 @@ available for rollback.
 - share one concrete use case rather than a generic “we launched an MCP” announcement;
 - monitor Issue templates for installation/evidence regressions;
 - describe Hosted status from exact deployment evidence, not package
-  publication alone; for `v0.3.1`, production deployment and post-cutover
+  publication alone; for `v0.3.2`, production deployment and post-cutover
   validation completed separately on 2026-08-28.

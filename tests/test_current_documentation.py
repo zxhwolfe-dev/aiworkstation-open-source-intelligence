@@ -93,6 +93,11 @@ class CurrentDocumentationTests(unittest.TestCase):
     def test_publishing_history_uses_exact_production_identity_and_ci_matrix(self) -> None:
         publishing = (self.ROOT / "docs/GITHUB-PUBLISHING.md").read_text(encoding="utf-8")
         self.assertIn("Commit: 7b92e463a1da567afd5d1310601afdf1c6674646", publishing)
+        self.assertIn("490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd", publishing)
+        self.assertIn(
+            "sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48",
+            publishing,
+        )
         self.assertIn("CI 3.10/3.11/3.12 green", publishing)
 
     def test_hosted_privacy_copy_states_actual_logging_and_deletion_boundary(self) -> None:
@@ -124,8 +129,9 @@ class CurrentDocumentationTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("6f53bb68536add061afde8ccd8ee5b7b1eb31671", checklist)
-        self.assertIn("12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0", checklist)
-        self.assertIn("33140748390", checklist)
+        self.assertIn("490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd", checklist)
+        self.assertIn("33165395125", checklist)
+        self.assertIn("previous `v0.3.1` image is the immediate rollback target", checklist)
         self.assertIn("exact released SHA", checklist)
         self.assertIn("PUBLIC DIRECTORY SUBMISSION STILL PENDING", checklist)
         self.assertNotIn("release/publishing/deployment evidence is complete", checklist)
@@ -136,7 +142,7 @@ class CurrentDocumentationTests(unittest.TestCase):
         )
         self.assertIn("Current production and release evidence", submission)
         self.assertIn("fresh external checks returned `200`", submission)
-        self.assertIn("workflow `33140748390`", submission)
+        self.assertIn("workflow `33165395125`", submission)
         self.assertIn("not yet submitted or approved", submission)
         self.assertIn(
             "- [x] Website and Radar URLs pass a fresh unauthenticated external check",

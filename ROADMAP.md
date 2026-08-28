@@ -34,6 +34,14 @@ Image:  sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
 
 ## Current v0.3.x stabilization work
 
+Current production identity:
+
+```text
+Version: v0.3.2
+Commit:  490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd
+Image:   sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48
+```
+
 - [x] Align active docs to one Skill, nine tools and deployed Hosted status
 - [x] Document ChatGPT Developer mode, Codex Hosted MCP and PyPI installation
 - [x] Replace the broken plugin Terms URL
@@ -43,7 +51,7 @@ Image:  sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
 - [x] Merge the complete-Plugin candidate through PR #26 at
   `6f53bb68536add061afde8ccd8ee5b7b1eb31671`
 - [x] Align directory copy, starter prompts and required square Plugin assets
-- [ ] Run a clean external installation of the exact `v0.3.1` candidate
+- [ ] Run a clean external installation of the exact `v0.3.2` candidate
 - [ ] Run Wave A with three invited testers
 - [x] Record the first privacy-minimized production error, latency and 429 baseline
 - [x] Apply bounded Docker log rotation without changing the deployed `v0.3.0`

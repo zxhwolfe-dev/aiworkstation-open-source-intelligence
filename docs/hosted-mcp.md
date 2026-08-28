@@ -24,24 +24,29 @@ no Premium, checkout, credits or server-model tool
 The host model performs reasoning. AI Workstation serves public Radar
 data/evidence, and requirement selection keeps `use_model=false`.
 
-The current `v0.3.1` production deployment was verified on 2026-08-28 with:
+The current `v0.3.2` production deployment was verified on 2026-08-28 with:
 
 ```text
 source/runtime commit:
-12a9b116559d832f6f5a5b0d3f5e5a383c1b25c0
+490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd
 
 GHCR digest:
-sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4
+sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48
 ```
 
 The deployed container reported healthy with zero restarts at validation time.
 English and Chinese remote smoke tests, nine-tool discovery, a real search,
 runtime/OCI identity, gateway policy, Host rejection and loopback isolation all
-passed. This is a deployment record, not a perpetual uptime guarantee.
+passed. The exact enterprise Chinese RAG request also returned FastGPT and
+BISHENG as formal matches while preserving RAGFlow, MaxKB and OpenAgent as
+explicit near matches. This is a deployment record, not a perpetual uptime
+guarantee.
 
-The previous `v0.3.0` image digest
-`sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849`
-and its exact Compose files remain the tested rollback target.
+The immediate rollback target is the previous `v0.3.1` image digest
+`sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`.
+Its exact Compose override and the older `v0.3.0` rollback snapshot are retained.
+The `v0.3.2` deployment snapshot is
+`/opt/aiworkstation-osi/.deploy-backups/20260828T111131Z-v0.3.2`.
 
 ## Production topology
 
