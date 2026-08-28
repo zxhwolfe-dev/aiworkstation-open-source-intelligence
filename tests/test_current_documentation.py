@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import unittest
+import urllib.parse
 from pathlib import Path
 
 
@@ -59,6 +60,7 @@ class CurrentDocumentationTests(unittest.TestCase):
         packaging = (self.ROOT / "docs/plugin-packaging.md").read_text(encoding="utf-8")
         self.assertIn('"mcpServers": "./.mcp.json"', manifest)
         self.assertIn("hosted_mcp_config_bundled=true", packaging)
+        self.assertIn("agents/openai.yaml", packaging)
         self.assertIn("v0.3.0", packaging)
         self.assertIn("immutable", packaging)
 
@@ -67,6 +69,26 @@ class CurrentDocumentationTests(unittest.TestCase):
         submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(encoding="utf-8")
         self.assertIn("Yes. `v0.3.0` is deployed", faq)
         self.assertIn("not yet submitted or approved", submission)
+
+    def test_submission_pack_tracks_current_official_skill_and_review_contract(self) -> None:
+        submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(
+            encoding="utf-8"
+        )
+        for expected in (
+            "rechecked on 2026-08-28",
+            "api.apps.write",
+            "api.apps.read",
+            "global data residency",
+            "agents/openai.yaml",
+            "readOnlyHint=true",
+            "destructiveHint=false",
+            "idempotentHint=true",
+            "openWorldHint=true",
+            "do not upload UI screenshots",
+            "Simplified Chinese",
+            "Scan Tools",
+        ):
+            self.assertIn(expected, submission)
 
     def test_publishing_history_uses_exact_production_identity_and_ci_matrix(self) -> None:
         publishing = (self.ROOT / "docs/GITHUB-PUBLISHING.md").read_text(encoding="utf-8")
@@ -102,8 +124,27 @@ class CurrentDocumentationTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("6f53bb68536add061afde8ccd8ee5b7b1eb31671", checklist)
-        self.assertIn("full `origin/main` SHA", checklist)
-        self.assertIn("does not authorize publication", checklist)
+        self.assertIn("exact `origin/main` SHA", checklist)
+        self.assertRegex(checklist, r"does\s+not authorize publication")
+        self.assertIn("historical evidence, not evidence for the next", checklist)
+        self.assertNotIn("release/publishing/deployment evidence is complete", checklist)
+
+    def test_submission_pack_does_not_overclaim_fresh_public_availability(self) -> None:
+        submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Historical production notes", submission)
+        self.assertIn("timed out while connecting", submission)
+        self.assertIn("selector-dependent review prompts as blocked", submission)
+        self.assertIn("not the next", submission)
+        self.assertIn(
+            "- [ ] Website and Radar URLs pass a fresh unauthenticated external check",
+            submission,
+        )
+        self.assertIn(
+            "- [ ] Hosted MCP passes fresh candidate-bound English and Chinese remote smoke",
+            submission,
+        )
 
     def test_website_copy_contains_service_specific_privacy_fields(self) -> None:
         website = (self.ROOT / "docs/WEBSITE-LAUNCH-COPY.md").read_text(
@@ -117,6 +158,33 @@ class CurrentDocumentationTests(unittest.TestCase):
             "zxhwolfe@gmail.com",
         ):
             self.assertIn(expected, website)
+
+    def test_release_markdown_has_no_broken_relative_links(self) -> None:
+        markdown_files = [*self.ROOT.glob("*.md"), *self.ROOT.glob("docs/*.md")]
+        broken: list[str] = []
+        for path in markdown_files:
+            content = path.read_text(encoding="utf-8")
+            for match in re.finditer(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", content):
+                raw_target = match.group(1).strip()
+                if raw_target.startswith("<") and raw_target.endswith(">"):
+                    raw_target = raw_target[1:-1]
+                target = raw_target.split("#", 1)[0].strip()
+                if not target or re.match(
+                    r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target
+                ):
+                    continue
+                candidate = (
+                    path.parent / urllib.parse.unquote(target)
+                ).resolve()
+                try:
+                    candidate.relative_to(self.ROOT)
+                except ValueError:
+                    broken.append(f"{path.relative_to(self.ROOT)}: escapes root: {target}")
+                    continue
+                if not candidate.exists():
+                    broken.append(f"{path.relative_to(self.ROOT)}: missing: {target}")
+
+        self.assertEqual(broken, [])
 
 
 if __name__ == "__main__":

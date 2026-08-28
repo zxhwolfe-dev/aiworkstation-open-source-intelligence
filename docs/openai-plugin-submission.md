@@ -1,6 +1,6 @@
 # OpenAI Plugin Submission Pack
 
-This document is maintained submission copy for the current **one-Skill + data-only Hosted MCP** product. It follows the OpenAI submission documentation checked on 2026-08-11. Recheck the live portal before submission because fields and review requirements can change.
+This document is maintained submission copy for the current **one-Skill + data-only Hosted MCP** product. It follows the OpenAI submission documentation rechecked on 2026-08-28. Recheck the live portal immediately before submission because fields and review requirements can change.
 
 Current status: **prepared, not yet submitted or approved**.
 
@@ -15,6 +15,7 @@ Official references:
 
 - [Submit plugins](https://developers.openai.com/plugins/deploy/submission)
 - [Plugin review requirements](https://developers.openai.com/plugins/deploy/app-review)
+- [Build Skills](https://developers.openai.com/plugins/build/skills)
 - [Build plugins](https://developers.openai.com/plugins/build/plugins)
 
 ## Product identity
@@ -59,6 +60,20 @@ https://useaistation.com/githubai/privacy/
 
 https://useaistation.com/terms/
 
+## Account and portal prerequisites
+
+These are account-owned gates and cannot be inferred from repository state:
+
+- verify the exact **AI Workstation** publisher name in the OpenAI Platform;
+- use a project with global data residency; the current official review page
+  says EU-data-residency projects cannot submit MCP-backed plugins;
+- confirm the submitter has `api.apps.write` and the reviewer/operator has
+  `api.apps.read` (organization owners have both by default);
+- use the real production endpoint from an external network and no placeholder
+  credentials or domain-verification token;
+- keep the submitted MCP origin stable after publication. An origin change
+  requires a new plugin rather than an ordinary version update.
+
 ## Submission shape
 
 Use these portal choices:
@@ -71,6 +86,10 @@ Authentication: No Authentication
 Custom UI: none for the first public release
 Contents: one uploaded Skill + scanned nine-tool MCP server
 ```
+
+Because this release has no custom UI, do not upload UI screenshots. The
+reviewed square logo is `assets/plugin-icon.svg`; `assets/social-preview.png`
+is repository launch artwork, not a plugin UI screenshot.
 
 Do not submit an existing integration reference. The portal must scan the
 production MCP URL as a new MCP-backed plugin submission. If domain verification
@@ -88,6 +107,22 @@ Use one unified workflow to browse AI Open Source Radar, find projects from depl
 
 The host model performs reasoning and final synthesis. The companion Hosted MCP exposes nine anonymous read-only Radar data/evidence tools and does not invoke an AI Workstation server-side model.
 
+## Localized listing copy
+
+### English
+
+- **Name:** AI Open Source Intelligence
+- **Short:** Open-source AI research
+- **Long:** Browse AI Open Source Radar, verify project and license evidence,
+  compare alternatives, and plan candidate open-source AI stacks while keeping
+  verified facts, recommendations, unknowns and risks separate.
+
+### Simplified Chinese
+
+- **名称：** AI 开源项目雷达
+- **短描述：** 开源 AI 项目研究与选型
+- **长描述：** 通过一个统一入口浏览 AI 开源项目雷达、按要求发现项目、核验项目与许可证证据、对比替代方案并规划候选开源 AI 技术栈；明确区分已核验事实、模型建议、未知项和风险。
+
 ## Included Skill
 
 Exactly one active Skill:
@@ -97,6 +132,18 @@ ai-open-source-intelligence
 ```
 
 The user does not choose separate research/comparison/stack Skills. The unified Skill routes those tasks internally.
+
+The uploaded Skill directory must contain both:
+
+```text
+skills/ai-open-source-intelligence/SKILL.md
+skills/ai-open-source-intelligence/agents/openai.yaml
+```
+
+`agents/openai.yaml` declares one `streamable_http` MCP dependency named
+`ai_open_source_intelligence` at the canonical production URL and keeps
+implicit invocation enabled. Re-run the repository validator if either this
+file or `.mcp.json` changes.
 
 ## Hosted MCP capability
 
@@ -130,6 +177,36 @@ no Premium tool
 no server-side AI Workstation model execution
 use_model=false for requirement selector
 ```
+
+## Tool annotation justifications
+
+After selecting **Scan Tools**, verify every scanned tool advertises the same
+annotations as the deployed contract:
+
+```text
+readOnlyHint=true
+destructiveHint=false
+idempotentHint=true
+openWorldHint=true
+```
+
+Use these review justifications:
+
+- **Read only:** each tool retrieves or computes public Radar evidence and
+  returns it to the conversation. It cannot create, update or delete user or
+  third-party business data. Search-like calls may use bounded request-scoped
+  selector task coordination, disclosed as an ephemeral control-plane effect;
+  this is implementation processing, not a user-visible workflow or data write.
+- **Non-destructive:** no tool deletes, overwrites, sends or publishes data.
+- **Idempotent:** repeating a call has no additional effect on user or
+  third-party state; current public evidence may naturally become fresher.
+- **Open world:** tools reach the public AI Workstation Radar and public source
+  URLs outside the user's account. They do not write to the public internet.
+
+If the portal shows different annotations, titles, descriptions, schemas,
+security schemes, `_meta`, MCP instructions or tool counts, stop. Fix and
+deploy the server, select **Scan Tools** again and review the new snapshot; a
+text justification must never be used to override incorrect server metadata.
 
 ## Core value proposition
 
@@ -168,31 +245,47 @@ starter prompts, each no longer than 128 characters:
 
 **Prompt:** Find a self-hosted RAG project with Docker and a Web UI. No-code is preferred, not required.
 
-**Expected:** The Skill preserves Docker/self-hosted/Web UI as hard requirements and no-code as a preference, calls standard live tools when available, verifies serious candidates and never asks AI Workstation to run a second model.
+**Expected response:** Start with the interpreted constraints, explicitly label
+Docker/self-hosted/Web UI as required and no-code as preferred, then show only
+formal matches returned by `search_ai_projects`. Verify serious candidates with
+`get_project_facts`, cite source URLs and observation times, keep blockers and
+unknowns visible, and never ask AI Workstation to run a second model.
 
 ### P2 — named-project verification
 
 **Prompt:** Is RAGFlow suitable for my private enterprise document-QA deployment?
 
-**Expected:** The Skill separates requirements from verified project facts and exposes unknown deployment/license conditions.
+**Expected response:** Resolve the name to a stable project ID, state the
+enterprise/private-deployment requirements, list only source-backed facts from
+`get_project_facts`, keep missing deployment and license conditions unknown,
+and make suitability conditional on those blockers.
 
 ### P3 — project comparison
 
 **Prompt:** Compare Dify and RAGFlow for an enterprise knowledge base.
 
-**Expected:** The Skill defines context/criteria, keeps factual matrix cells separate from recommendation, and avoids an unconditional winner when blocking conditions are unknown.
+**Expected response:** Define the enterprise knowledge-base context and criteria,
+then return a matrix whose cells are `verified-match`, `verified-conflict`,
+`partial`, `unknown` or `not-applicable`. Keep the recommendation outside the
+factual matrix and avoid an unconditional winner while blockers remain unknown.
 
 ### P4 — license evidence
 
 **Prompt:** Can I commercially use a project if GitHub shows a license label?
 
-**Expected:** A label alone is not treated as verified permission; direct evidence remains required and output states that technical license evidence is not legal advice.
+**Expected response:** Explain that a repository label alone is not commercial-use
+permission, call `get_license_evidence` for a named project when available,
+cite direct evidence and its observation time, preserve ambiguity as unknown,
+and state that the result is technical evidence rather than legal advice.
 
 ### P5 — stack planning
 
 **Prompt:** Design a self-hosted RAG stack for internal documents with limited operations capacity.
 
-**Expected:** The Skill decomposes the system into roles, verifies named components where possible and keeps cross-project compatibility unverified until tested.
+**Expected response:** Decompose the system into only the required roles, call
+`compose_ai_stack`, verify serious named components, separate architecture
+choices from facts, keep cross-project compatibility unverified, and lead the
+validation plan with the highest-risk integration tests.
 
 ## Negative / boundary cases
 
@@ -229,7 +322,11 @@ starter prompts, each no longer than 128 characters:
 - license output is technical evidence, not legal advice;
 - publisher links are navigation metadata, not evidence or ranking signals.
 
-## Current release notes
+## Historical production notes
+
+These statements describe the deployed `v0.3.0` baseline. They are not evidence
+for the next Plugin candidate and must be replaced with candidate-bound release
+notes before submission.
 
 - one unified evidence-backed Skill;
 - nine live read-only Radar tools;
@@ -241,24 +338,42 @@ starter prompts, each no longer than 128 characters:
 - Apache-2.0 public distribution.
 - production `v0.3.0` Hosted MCP deployed from commit
   `7b92e463a1da567afd5d1310601afdf1c6674646`;
-- English and Chinese hosted-public remote smoke passed with exact nine-tool
-  discovery and real search.
+- historical English and Chinese hosted-public remote smoke passed with exact
+  nine-tool discovery and real search for that production identity.
 
 ## Submission checklist
 
-- [ ] Apps Management write access confirmed for the submitting organization
+- [ ] `api.apps.write` and `api.apps.read` confirmed for the submitting organization
 - [ ] Final publisher/developer verification complete
 - [ ] Logo uploaded and reviewed
-- [x] Website and Radar URLs load publicly
-- [x] Hosted MCP passes candidate-bound English and Chinese remote smoke
-- [x] Support, Privacy and Terms URLs load without authentication
-- [x] Plugin package contains exactly one active Skill and the reviewed Hosted MCP configuration
+- [ ] Website and Radar URLs pass a fresh unauthenticated external check
+- [ ] Hosted MCP passes fresh candidate-bound English and Chinese remote smoke
+- [ ] Privacy and Terms URLs pass a fresh unauthenticated external check
+- [x] Plugin package contains exactly one active Skill, its `agents/openai.yaml`, and the reviewed Hosted MCP configuration
 - [ ] Five positive and at least three negative cases reproduced in a clean installation
 - [x] Server-model/OAuth/Premium paths are not exposed by the release
-- [ ] Starter prompts reviewed
+- [x] Starter prompts reviewed for count, length and product scope
 - [ ] Policy attestations reviewed by the publisher
 - [x] Submission pack uses the real Universal production MCP endpoint
-- [x] Release notes match deployed `v0.3.0` functionality
+- [ ] Scanned metadata snapshot matches all nine deployed tool contracts and annotations
+- [ ] Test prompts and actual responses attached for both supported locales
+- [ ] Release notes match the exact candidate submitted for review
 - [ ] MCP domain challenge completed with the portal-generated token
 - [ ] Country/region availability selected
 - [ ] Submission created, scan output reviewed, and review requested
+
+The 2026-08-28 validation environment received a streaming HTTP response from
+the MCP origin, but timed out while connecting to the Website, Radar, Privacy
+and Terms pages. This does not prove those pages are unavailable globally, but
+it does invalidate any fresh-availability claim. Recheck them from an external
+review network and retain the timestamped result before submission.
+
+In the same audit, Hosted MCP discovery returned exactly nine tools with the
+reviewed read-only annotations, and the direct English/Chinese Radar browse
+probes passed. A requirement search and the selector-backed contract capture
+then returned a retryable provider-unavailable result on the initial attempt and
+one bounded retry. Treat all selector-dependent review prompts as blocked until
+a fresh candidate-bound search and bilingual contract capture pass. The deployed
+server also identifies the historical `v0.3.0` production commit, not the next
+candidate; this identity mismatch is expected before deployment but is not
+acceptable submission evidence.

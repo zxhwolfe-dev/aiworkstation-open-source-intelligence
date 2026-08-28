@@ -1,25 +1,29 @@
 # External Alpha Release Checklist
 
-Use this checklist before inviting anyone outside the core development workflow. A checked box must be backed by the current candidate commit, a workflow artifact, a real Codex acceptance report, or a named human reviewer.
+Use this checklist before inviting anyone outside the core development workflow.
+A checked content-preparation box must be backed by the repository; a checked
+operational box must be backed by the current candidate commit, a workflow
+artifact, a real Codex acceptance report, or a named human reviewer.
 
 The preferred machine-evidence flow is documented in [`evidence-readiness.md`](evidence-readiness.md).
 
-## Production baseline and v0.3.1 Plugin candidate
+## Historical production baseline and next candidate
 
 ```text
 Production release: v0.3.0
 Production commit: 7b92e463a1da567afd5d1310601afdf1c6674646
-Complete Plugin implementation: v0.3.1, PR #26 merge 6f53bb68536add061afde8ccd8ee5b7b1eb31671
+Historical Plugin implementation milestone: PR #26 merge 6f53bb68536add061afde8ccd8ee5b7b1eb31671
+Next candidate commit: <record the full origin/main SHA only after the release tree is frozen>
 Hosted MCP: https://mcp.aiworkstation.cn/mcp
 Image digest: sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
 Product surface: one Skill + nine anonymous read-only data/evidence tools
 ```
 
-The release/publishing/deployment evidence is complete. Tester completion and
-return-use fields remain open and must be updated from real cohort activity.
-The release workflow must still use the full `origin/main` SHA current at the
-time all human and platform gates are complete; the PR #26 merge SHA records
-the implementation milestone and does not authorize publication by itself.
+The production identity above is historical evidence, not evidence for the next
+candidate. No new candidate is release-ready until its exact `origin/main` SHA
+has fresh CI, live-contract, Hosted MCP, Codex acceptance, clean-install and
+human-review evidence. PR #26 records an implementation milestone only and does
+not authorize publication.
 
 ## Source and build identity
 
@@ -109,13 +113,15 @@ the implementation milestone and does not authorize publication by itself.
 ## Public plugin release preparation
 
 - [x] Public repository license selected: Apache-2.0.
-- [x] Public repository privacy statement published.
-- [x] Public Terms published.
-- [x] Public Support/Security routes published.
+- [x] Repository privacy statement prepared.
+- [x] Repository Terms prepared.
+- [x] Repository Support and Security policies prepared.
 - [x] English/Chinese README and Quickstart prepared.
 - [x] Structured issue intake prepared.
-- [x] OpenAI With-MCP submission copy and 5+3 review cases prepared.
+- [x] OpenAI With-MCP submission copy and bilingual activation/routing review corpus prepared.
+- [x] Unified Skill-level `agents/openai.yaml` dependency contract prepared and package-validated.
 - [x] GitHub/PyPI/GHCR publishing workflows prepared.
+- [ ] Website, Radar, hosted Privacy and hosted Terms URLs pass a fresh unauthenticated external check.
 - [ ] Publisher/developer identity verification complete on target platform.
 - [ ] Final logo/social preview uploaded (reviewed candidate:
   `assets/social-preview.png`; GitHub upload is still pending).
@@ -127,7 +133,7 @@ the implementation milestone and does not authorize publication by itself.
 - [x] Canonical public MCP hostname and production image finalized.
 - [x] Current anonymous/public-data scope explicitly requires no user authentication.
 - [x] Production request, body, connection and Host/path controls delivered.
-- [x] Remote bilingual MCP validation and exact identity passed.
+- [ ] The next candidate is deployed and remote bilingual MCP validation proves its exact identity.
 - [ ] Publisher signs off on service-specific privacy/terms/retention wording.
 - [ ] Production error/latency/429 baseline and incident owner recorded.
 - [ ] Platform connection/domain review completed.

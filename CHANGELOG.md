@@ -4,10 +4,19 @@ All notable pre-release changes are recorded here. Dates refer to repository cha
 
 ## [Unreleased]
 
-## [0.3.1] - 2026-08-11
+## [0.3.1] - 2026-08-28
 
 ### Changed
 
+- Strengthened the unified Skill as the single product entry point with
+  explicit intent routing, project-identity resolution, evidence/freshness
+  rules, bounded retry behavior, privacy boundaries and non-activation scope.
+- Added `skills/ai-open-source-intelligence/agents/openai.yaml` so the Skill
+  declares its canonical read-only Hosted MCP dependency and implicit
+  invocation policy independently of Plugin-level connection packaging.
+- Expanded bilingual Plugin evaluations to cover every internal route,
+  clarification behavior, tool sequences, Skills-only fallback and explicit
+  non-activation cases.
 - Replaced the repository's Skills-only Plugin package with a complete package
   that bundles the unified Skill and the production Hosted MCP configuration.
 - Kept the remote MCP runtime independently deployed and preserved `v0.3.0` as
@@ -18,6 +27,17 @@ All notable pre-release changes are recorded here. Dates refer to repository cha
 
 ### Fixed
 
+- Made Plugin validation, release readiness and deterministic bundle checks
+  fail closed when the Skill-level MCP dependency is missing or drifted.
+- Made Codex acceptance and its evidence validator fail closed on a dirty
+  or changed worktree so uncommitted behavior cannot be attributed to the
+  recorded SHA before or during the acceptance run.
+- Applied the same clean-candidate rule to Hosted remote smoke and aggregate
+  evidence readiness, with new Codex/Hosted evidence schema versions.
+- Expanded CI type checking to the Skill packaging and candidate-evidence
+  modules used by the publication gate.
+- Added missing evidence-readiness and Codex configuration files to the Plugin
+  archive and validate that packaged Markdown links resolve inside the ZIP.
 - Aligned the complete Plugin with the canonical Codex ingestion contract by
   using the standard `skills/` root and the `.mcp.json` `mcpServers` shape,
   removing an unsupported interface field, and separating marketplace
