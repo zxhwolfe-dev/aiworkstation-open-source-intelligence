@@ -37,9 +37,9 @@ Image:  sha256:ca97a9192fa0b6bdd9b62628acc48c74f7cb6b127ef88fcbacaaa6e6f5aed849
 Current production identity:
 
 ```text
-Version: v0.3.2
-Commit:  490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd
-Image:   sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48
+Version: v0.3.3
+Commit:  c2786c4e58ffd391b8424d0ad67987d7c2ffe564
+Image:   sha256:cdbabe5a707e72d83529d81fb084113a91e03a948c7a39d75c6180e8075d08bd
 ```
 
 - [x] Align active docs to one Skill, nine tools and deployed Hosted status

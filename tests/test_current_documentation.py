@@ -67,7 +67,7 @@ class CurrentDocumentationTests(unittest.TestCase):
     def test_current_docs_distinguish_hosted_runtime_from_directory_approval(self) -> None:
         faq = (self.ROOT / "docs/FAQ.md").read_text(encoding="utf-8")
         submission = (self.ROOT / "docs/openai-plugin-submission.md").read_text(encoding="utf-8")
-        self.assertIn("Yes. `v0.3.2` is deployed", faq)
+        self.assertIn("Yes. `v0.3.3` is deployed", faq)
         self.assertIn("not yet submitted or approved", submission)
 
     def test_submission_pack_tracks_current_official_skill_and_review_contract(self) -> None:
@@ -94,6 +94,7 @@ class CurrentDocumentationTests(unittest.TestCase):
         publishing = (self.ROOT / "docs/GITHUB-PUBLISHING.md").read_text(encoding="utf-8")
         self.assertIn("Commit: 7b92e463a1da567afd5d1310601afdf1c6674646", publishing)
         self.assertIn("490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd", publishing)
+        self.assertIn("c2786c4e58ffd391b8424d0ad67987d7c2ffe564", publishing)
         self.assertIn(
             "sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48",
             publishing,
@@ -129,9 +130,9 @@ class CurrentDocumentationTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("6f53bb68536add061afde8ccd8ee5b7b1eb31671", checklist)
-        self.assertIn("490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd", checklist)
-        self.assertIn("33165395125", checklist)
-        self.assertIn("previous `v0.3.1` image is the immediate rollback target", checklist)
+        self.assertIn("c2786c4e58ffd391b8424d0ad67987d7c2ffe564", checklist)
+        self.assertIn("33198421066", checklist)
+        self.assertIn("previous `v0.3.2` image is the immediate rollback target", checklist)
         self.assertIn("exact released SHA", checklist)
         self.assertIn("PUBLIC DIRECTORY SUBMISSION STILL PENDING", checklist)
         self.assertNotIn("release/publishing/deployment evidence is complete", checklist)
@@ -142,7 +143,7 @@ class CurrentDocumentationTests(unittest.TestCase):
         )
         self.assertIn("Current production and release evidence", submission)
         self.assertIn("fresh external checks returned `200`", submission)
-        self.assertIn("workflow `33165395125`", submission)
+        self.assertIn("workflow `33198421066`", submission)
         self.assertIn("not yet submitted or approved", submission)
         self.assertIn(
             "- [x] Website and Radar URLs pass a fresh unauthenticated external check",

@@ -10,22 +10,22 @@ The preferred machine-evidence flow is documented in [`evidence-readiness.md`](e
 ## Current production/release baseline and remaining platform gate
 
 ```text
-Production release: v0.3.2
-Production commit: 490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd
+Production release: v0.3.3
+Production commit: c2786c4e58ffd391b8424d0ad67987d7c2ffe564
 Historical Plugin implementation milestone: PR #26 merge 6f53bb68536add061afde8ccd8ee5b7b1eb31671
-Published release workflow: 33165395125
-Candidate CI workflow: 33165271854
-Live-contract workflow: 33165271896
-Radar-browse workflow: 33165271956
+Published release workflow: 33198421066
+Candidate CI workflow: 33198157929
+Live-contract workflow: 33198157985
+Radar-browse workflow: 33198157930
 Hosted MCP: https://mcp.aiworkstation.cn/mcp
-Image digest: sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48
+Image digest: sha256:cdbabe5a707e72d83529d81fb084113a91e03a948c7a39d75c6180e8075d08bd
 Product surface: one Skill + nine anonymous read-only data/evidence tools
 ```
 
 The production identity above has fresh CI, live-contract, Radar browse, Codex
 acceptance, clean-install and Hosted MCP evidence for the exact released SHA.
-The previous `v0.3.1` image is the immediate rollback target and the historical
-`v0.3.0` snapshot remains retained. Human final product verification and
+The previous `v0.3.2` image is the immediate rollback target and the historical
+older snapshots remain retained. Human final product verification and
 target-platform review remain separate gates before directory submission or
 broad promotion.
 
@@ -35,7 +35,7 @@ broad promotion.
 - [x] The working tree used for local validation was clean.
 - [x] The candidate commit SHA is recorded.
 - [x] Plugin and Python package versions agree.
-- [x] The `v0.3.2` pre-release tag is immutable and resolves to the candidate.
+- [x] The `v0.3.3` pre-release tag is immutable and resolves to the candidate.
 - [x] Release notes describe limitations as well as features.
 
 ## Automated validation
@@ -148,12 +148,12 @@ The final machine gate should be generated with `osi-evidence-readiness`.
 
 ```text
 PUBLISHED PRE-RELEASE; PUBLIC DIRECTORY SUBMISSION STILL PENDING
-Candidate commit: 490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd
-Tag: v0.3.2
-CI evidence run: 33165271854
-Live validation run: 33165271896
-Radar browse validation run: 33165271956
-Release workflow: 33165395125
+Candidate commit: c2786c4e58ffd391b8424d0ad67987d7c2ffe564
+Tag: v0.3.3
+CI evidence run: 33198157929
+Live validation run: 33198157985
+Radar browse validation run: 33198157930
+Release workflow: 33198421066
 Codex acceptance report: osi.codex-acceptance.v2, ok=true
 Artifact reviewer: pending named human final review
 Tester count: pending wider external cohort

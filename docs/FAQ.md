@@ -117,7 +117,7 @@ trademarks.
 
 ## Is the Hosted MCP deployed?
 
-Yes. `v0.3.2` is deployed at the canonical HTTPS endpoint in anonymous,
+Yes. `v0.3.3` is deployed at the canonical HTTPS endpoint in anonymous,
 read-only, data-only mode. The container remains on host loopback behind an
 Nginx/TLS gateway with request-body, connection and per-IP request controls.
 The endpoint has no OAuth, Premium or server-model path in this release.

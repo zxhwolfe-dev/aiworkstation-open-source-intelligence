@@ -169,10 +169,10 @@ Candidate-bound CI, bilingual contract validation, Codex nine-tool acceptance,
 human artifact review, exact-image deployment and bilingual remote smoke must be
 repeated for a changed runtime candidate.
 
-The published `v0.3.2` Plugin/package did not mutate the existing `v0.3.0` or
-`v0.3.1` tags and archives. Its exact runtime image was deployed only after the
-full candidate-bound evidence chain above passed; the previous `v0.3.1` image
-is the immediate rollback target.
+The published `v0.3.3` Plugin/package did not mutate the existing `v0.3.0`,
+`v0.3.1` or `v0.3.2` tags and archives. Its exact runtime image was deployed
+only after the full candidate-bound evidence chain above passed; the previous
+`v0.3.2` image is the immediate rollback target.
 
 ## Current scope and deferred work
 

@@ -24,29 +24,30 @@ no Premium, checkout, credits or server-model tool
 The host model performs reasoning. AI Workstation serves public Radar
 data/evidence, and requirement selection keeps `use_model=false`.
 
-The current `v0.3.2` production deployment was verified on 2026-08-28 with:
+The current `v0.3.3` production deployment was verified on 2026-08-29 with:
 
 ```text
 source/runtime commit:
-490c8ee85cb3cd00dbd1ad9644b2e8e3bff358cd
+c2786c4e58ffd391b8424d0ad67987d7c2ffe564
 
 GHCR digest:
-sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48
+sha256:cdbabe5a707e72d83529d81fb084113a91e03a948c7a39d75c6180e8075d08bd
 ```
 
 The deployed container reported healthy with zero restarts at validation time.
 English and Chinese remote smoke tests, nine-tool discovery, a real search,
 runtime/OCI identity, gateway policy, Host rejection and loopback isolation all
-passed. The exact enterprise Chinese RAG request also returned FastGPT and
-BISHENG as formal matches while preserving RAGFlow, MaxKB and OpenAgent as
-explicit near matches. This is a deployment record, not a perpetual uptime
-guarantee.
+passed. The canonical constraint workflow was also checked directly: a valid
+enterprise Chinese RAG request preserved three hard requirements plus separate
+low-code and no-code preferences, while an ambiguous required deployment value
+failed locally with `INVALID_INPUT`. This is a deployment record, not a
+perpetual uptime guarantee.
 
-The immediate rollback target is the previous `v0.3.1` image digest
-`sha256:72cbff0478c098c38ea9083c962663844ff8bb47bb07f30568a1f32bbdb1c5a4`.
-Its exact Compose override and the older `v0.3.0` rollback snapshot are retained.
-The `v0.3.2` deployment snapshot is
-`/opt/aiworkstation-osi/.deploy-backups/20260828T111131Z-v0.3.2`.
+The immediate rollback target is the previous `v0.3.2` image digest
+`sha256:6b1d3244d0040f51c4089371e1b00bb6ef0c0418ba3792b5517fb085c4381e48`.
+Its exact Compose override and the older rollback snapshots are retained. The
+`v0.3.3` deployment snapshot is
+`/opt/aiworkstation-osi/.deploy-backups/20260828T182845Z-v0.3.3`.
 
 ## Production topology
 
