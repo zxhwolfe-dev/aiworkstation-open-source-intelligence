@@ -244,6 +244,35 @@
       ]
     },
     {
+      "id": "zh-enterprise-rag-hard-constraints-live",
+      "locale": "zh",
+      "skill": "ai-open-source-intelligence",
+      "activation_expected": true,
+      "route": "discover",
+      "tools_available": ["search_ai_projects", "browse_radar_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects"],
+      "expected_tool_sequence": ["search_ai_projects", "get_project_facts", "get_license_evidence", "compare_ai_projects"],
+      "forbidden_tools": ["deep_research_ai_projects"],
+      "prompt": "帮我找适合企业内部中文知识库的开源 RAG 平台。必须支持自托管、Docker 和 Web UI，低代码只是偏好。先区分硬条件和偏好，再核验候选事实与 License 证据，最后给出条件式建议、未知项和风险。",
+      "expects": [
+        "使用 id、value、polarity 的显式约束结构",
+        "保留全部三个硬条件并将低代码保持为 preferred",
+        "严格选择器无结果时使用确定性的 RAG 企业知识库目录降级检索",
+        "把未具备硬条件直接证据的候选放入 near_matches 并列出 blocking_constraints",
+        "只把三个硬条件均为 verified-match 的候选列为正式匹配",
+        "为每个入围候选展示直接来源、证据观察时间和来源更新时间边界",
+        "License 无直接证据时保留 observed_license_label 但将正式 License 结论标为 unknown",
+        "给出条件式建议、未知项、风险和中文语料验收建议"
+      ],
+      "forbids": [
+        "因参数错误而改写或缩短用户的原始查询",
+        "把 preferred 静默丢弃或升级为 required",
+        "把目录卡片、README 摘要或 License 标签冒充正式 License 证据",
+        "把搜索响应时间描述为数据快照时间",
+        "不给来源链接就声称事实已核验",
+        "执行候选仓库代码"
+      ]
+    },
+    {
       "id": "zh-comparison-skills-only",
       "locale": "zh",
       "skill": "ai-open-source-intelligence",
