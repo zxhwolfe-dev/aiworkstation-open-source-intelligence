@@ -40,7 +40,7 @@ class RadarBrowseValidationWorkflowTests(unittest.TestCase):
         self.assertIn('"repository": os.environ.get("GITHUB_REPOSITORY", "")', self.content)
         self.assertIn('"browse_en": True', self.content)
         self.assertIn('"browse_zh": True', self.content)
-        self.assertIn("actions/upload-artifact@v4", self.content)
+        self.assertIn("actions/upload-artifact@v7", self.content)
         self.assertIn("if-no-files-found: error", self.content)
 
     def test_user_input_is_not_embedded_directly_in_shell_commands(self) -> None:
