@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import unittest
 from pathlib import Path
+
 from jsonschema import Draft202012Validator, FormatChecker
 
 from aiworkstation_osi.app import invoke_tool
-from aiworkstation_osi.errors import InvalidInputError, ProviderOverloadedError
 from aiworkstation_osi.contracts import TOOL_NAMES
+from aiworkstation_osi.errors import InvalidInputError, ProviderOverloadedError
 from aiworkstation_osi.tools import (
     MAX_STRUCTURED_CONTAINER_ITEMS,
     MAX_STRUCTURED_DEPTH,
@@ -70,6 +71,34 @@ class MachineReadableSchemaTests(unittest.TestCase):
             with self.subTest(tool=tool["name"]):
                 self.assertEqual(tool["input_schema"]["type"], "object")
                 self.assertFalse(tool["input_schema"]["additionalProperties"])
+
+    def test_every_manifest_reference_resolves_during_instance_validation(self) -> None:
+        manifest = self._manifest()
+        sample_arguments = {
+            "search_ai_projects": {
+                "query": "RAG",
+                "constraints": [{"id": "docker", "value": True, "polarity": "required"}],
+            },
+            "get_project_facts": {"project_id": "owner/repo"},
+            "get_license_evidence": {"project_id": "owner/repo"},
+            "compare_ai_projects": {"project_ids": ["owner/a", "owner/b"], "context": {}},
+            "find_alternatives": {
+                "project_id": "owner/repo",
+                "constraints": [{"id": "docker", "value": True, "polarity": "preferred"}],
+            },
+            "compose_ai_stack": {
+                "business_goal": "Internal RAG",
+                "constraints": [{"id": "web_ui", "value": True, "polarity": "required"}],
+            },
+            "get_radar_overview": {},
+            "browse_radar_projects": {},
+            "browse_radar_skills": {},
+        }
+        for tool in manifest["tools"]:
+            with self.subTest(tool=tool["name"]):
+                Draft202012Validator(tool["input_schema"]).validate(
+                    sample_arguments[tool["name"]]
+                )
 
     def test_runtime_structured_limits_are_published(self) -> None:
         limits = self._manifest()["runtime_limits"]

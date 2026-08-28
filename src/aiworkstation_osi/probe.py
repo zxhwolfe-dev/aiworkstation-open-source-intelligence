@@ -20,6 +20,10 @@ def _check(check_id: str, ok: bool, message: str, **details: Any) -> dict[str, A
     return {"id": check_id, "ok": bool(ok), "message": message, "details": details}
 
 
+def _mapping(value: Any) -> Mapping[str, Any]:
+    return value if isinstance(value, Mapping) else {}
+
+
 def evaluate_probe(
     facts: Mapping[str, Any],
     license_result: Mapping[str, Any],
@@ -28,8 +32,8 @@ def evaluate_probe(
     """Evaluate already-sanitized tool envelopes from a live probe."""
 
     checks: list[dict[str, Any]] = []
-    facts_data = facts.get("data") if isinstance(facts.get("data"), Mapping) else {}
-    project = facts_data.get("project") if isinstance(facts_data.get("project"), Mapping) else {}
+    facts_data = _mapping(facts.get("data"))
+    project = _mapping(facts_data.get("project"))
     snapshot = str(facts_data.get("snapshot_id") or "")
     checks.append(
         _check(
@@ -56,11 +60,7 @@ def evaluate_probe(
         )
     )
 
-    license_data = (
-        license_result.get("data")
-        if isinstance(license_result.get("data"), Mapping)
-        else {}
-    )
+    license_data = _mapping(license_result.get("data"))
     license_value = license_data.get("license")
     evidence_status = str(license_data.get("evidence_status") or "")
     evidence_count = int(license_data.get("evidence_count") or 0)
@@ -92,7 +92,7 @@ def evaluate_probe(
         )
     )
 
-    search_data = search.get("data") if isinstance(search.get("data"), Mapping) else {}
+    search_data = _mapping(search.get("data"))
     selector_evidence_status = str(search_data.get("evidence_status") or "")
     search_snapshot = str(search_data.get("snapshot_id") or "")
     project_count = int(search_data.get("total") or 0)
@@ -121,6 +121,88 @@ def evaluate_probe(
             project_count == 0 or bool(search_snapshot),
             "Hydrated search candidates share public snapshot identity.",
             snapshot_id=search_snapshot,
+        )
+    )
+    interpreted = search_data.get("interpreted_constraints")
+    constraint_rows = (
+        [row for row in interpreted if isinstance(row, Mapping)]
+        if isinstance(interpreted, Sequence)
+        and not isinstance(interpreted, (str, bytes, bytearray))
+        else []
+    )
+    valid_polarities = {"required", "preferred", "excluded"}
+    constraint_contract_ok = bool(constraint_rows) and all(
+        bool(str(row.get("id") or "").strip())
+        and row.get("polarity") in valid_polarities
+        and "value" in row
+        for row in constraint_rows
+    )
+    checks.append(
+        _check(
+            "selector-constraint-contract",
+            constraint_contract_ok,
+            "Search echoes typed constraints with explicit polarity and value.",
+            interpreted_constraints=constraint_rows,
+        )
+    )
+
+    projects = search_data.get("projects")
+    formal_projects = (
+        [row for row in projects if isinstance(row, Mapping)]
+        if isinstance(projects, Sequence)
+        and not isinstance(projects, (str, bytes, bytearray))
+        else []
+    )
+    evaluations = _mapping(search_data.get("constraint_evaluations"))
+    hard_ids = {
+        str(row.get("id") or "")
+        for row in constraint_rows
+        if row.get("polarity") in {"required", "excluded"}
+    }
+    formal_violations: list[dict[str, Any]] = []
+    for project_row in formal_projects:
+        project_id = str(project_row.get("project_id") or "")
+        project_evaluations = _mapping(evaluations.get(project_id))
+        failed: list[str] = []
+        for identifier in sorted(hard_ids):
+            evaluation = _mapping(project_evaluations.get(identifier))
+            if evaluation.get("status") != "verified-match":
+                failed.append(identifier)
+        if not project_id or failed:
+            formal_violations.append(
+                {"project_id": project_id or None, "failed_constraints": failed}
+            )
+    checks.append(
+        _check(
+            "selector-formal-hard-requirements",
+            not formal_violations,
+            "Every formal candidate has direct verified-match evidence for each hard constraint.",
+            hard_constraint_ids=sorted(hard_ids),
+            violations=formal_violations,
+        )
+    )
+
+    near_matches = search_data.get("near_matches")
+    near_rows = (
+        [row for row in near_matches if isinstance(row, Mapping)]
+        if isinstance(near_matches, Sequence)
+        and not isinstance(near_matches, (str, bytes, bytearray))
+        else []
+    )
+    malformed_near_matches = [
+        index
+        for index, row in enumerate(near_rows)
+        if not isinstance(row.get("blocking_constraints"), Sequence)
+        or isinstance(row.get("blocking_constraints"), (str, bytes, bytearray))
+        or not row.get("blocking_constraints")
+    ]
+    checks.append(
+        _check(
+            "selector-near-match-blockers",
+            not malformed_near_matches,
+            "Every near match exposes at least one blocking constraint.",
+            near_match_count=len(near_rows),
+            malformed_indexes=malformed_near_matches,
         )
     )
     return checks
@@ -155,8 +237,10 @@ def run_probe(
         {
             "query": query,
             "constraints": [
+                {"id": "self_hosted", "value": True, "polarity": "required"},
                 {"id": "docker", "value": True, "polarity": "required"},
-                {"id": "web_ui", "value": True, "polarity": "preferred"},
+                {"id": "web_ui", "value": True, "polarity": "required"},
+                {"id": "low_code", "value": True, "polarity": "preferred"},
             ],
             "locale": locale,
             "request_id": "probe-search",

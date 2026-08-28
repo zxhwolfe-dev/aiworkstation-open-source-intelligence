@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import urllib.error
 import unittest
+import urllib.error
 from io import BytesIO
 from typing import Any, Callable, Mapping
 from unittest.mock import patch
@@ -110,6 +110,49 @@ def detail_handler(license_name: Any, *, direct_license_evidence: bool = True):
 
 
 class StrictHttpProviderTests(unittest.TestCase):
+    def test_readme_claims_become_constraint_specific_verified_facts(self) -> None:
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(detail_handler("Apache-2.0")),
+        )
+        output = provider.get_project_facts({"project_id": "owner/sample", "locale": "en"})
+
+        self.assertEqual(output.data["constraint_evidence"]["docker"]["status"], "verified-match")
+        self.assertEqual(output.data["constraint_evidence"]["self_hosted"]["status"], "verified-match")
+        self.assertEqual(output.data["constraint_evidence"]["web_ui"]["status"], "unknown")
+        fields = {fact.field for fact in output.verified_facts}
+        self.assertIn("docker", fields)
+        self.assertIn("self_hosted", fields)
+        self.assertNotIn("web_ui", fields)
+        self.assertFalse(any(value.startswith("Deployment support") for value in output.unknowns))
+
+    def test_negated_readme_claims_never_become_verified_matches(self) -> None:
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/projects"):
+                return 200, {"snapshot_id": "snapshot-1", "items": [project_card()]}
+            if path.endswith("/projects/sample"):
+                item = project_detail("Apache-2.0")
+                item["deployment"] = []
+                item["interpretation"]["transparency"]["sources"][0]["excerpt"] = (
+                    "Docker is not supported. This is not a self-hosted service, has no Web UI, "
+                    "and is not a low-code or no-code platform."
+                )
+                return 200, {"snapshot_id": "snapshot-1", "item": item}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(handler),
+        )
+        output = provider.get_project_facts({"project_id": "owner/sample", "locale": "en"})
+
+        for field in ("docker", "self_hosted", "web_ui", "no_code", "low_code"):
+            self.assertNotEqual(
+                output.data["constraint_evidence"][field]["status"],
+                "verified-match",
+            )
+            self.assertFalse(any(fact.field == field for fact in output.verified_facts))
+
     def test_direct_license_source_becomes_verified_fact_with_official_url(self) -> None:
         provider = AIWorkstationHttpProvider(
             "https://example.test",
@@ -150,6 +193,172 @@ class StrictHttpProviderTests(unittest.TestCase):
         self.assertTrue(any("direct License evidence" in value for value in license_output.unknowns))
         self.assertIn("LICENSE_UNVERIFIED", {risk.code for risk in license_output.risks})
 
+    def test_dedicated_license_evidence_contract_is_supported(self) -> None:
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/projects"):
+                return 200, {"snapshot_id": "snapshot-1", "items": [project_card()]}
+            if path.endswith("/projects/sample"):
+                item = project_detail("Apache-2.0", direct_license_evidence=False)
+                item["license_evidence"] = {
+                    "sources": [
+                        {
+                            "kind": "license",
+                            "path": "LICENSE",
+                            "target_ref": "abc123def456",
+                            "excerpt": "Licensed under the Apache License, Version 2.0.",
+                            "observed_at": "2026-08-05T09:30:00Z",
+                        }
+                    ]
+                }
+                return 200, {"snapshot_id": "snapshot-1", "item": item}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(handler),
+        )
+        output = provider.get_license_evidence({"project_id": "owner/sample", "locale": "en"})
+
+        self.assertEqual(output.data["license"], "Apache-2.0")
+        self.assertEqual(output.data["evidence_status"], "verified")
+        self.assertEqual(
+            output.verified_facts[0].evidence[0].source_url,
+            "https://github.com/owner/sample/blob/abc123def456/LICENSE",
+        )
+
+    def test_cross_repository_evidence_url_is_not_trusted(self) -> None:
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/projects"):
+                return 200, {"snapshot_id": "snapshot-1", "items": [project_card()]}
+            if path.endswith("/projects/sample"):
+                item = project_detail("Apache-2.0", direct_license_evidence=False)
+                item["license_evidence"] = {
+                    "sources": [
+                        {
+                            "kind": "license",
+                            "path": "LICENSE",
+                            "source_url": "https://github.com/unrelated/repository/blob/main/LICENSE",
+                            "excerpt": "Licensed under the Apache License, Version 2.0.",
+                        }
+                    ]
+                }
+                return 200, {"snapshot_id": "snapshot-1", "item": item}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(handler),
+        )
+        output = provider.get_license_evidence({"project_id": "owner/sample", "locale": "en"})
+
+        self.assertIsNone(output.data["license"])
+        self.assertEqual(output.data["evidence_status"], "unknown")
+        self.assertFalse(output.verified_facts)
+
+    def test_required_constraints_are_rechecked_after_selector_hydration(self) -> None:
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/selector"):
+                return 200, {
+                    "evidence_status": "available",
+                    "result_kind": "project_list",
+                    "items": [project_card()],
+                    "near_matches": [],
+                }
+            if path.endswith("/projects"):
+                return 200, {"snapshot_id": "snapshot-1", "items": [project_card()]}
+            if path.endswith("/projects/sample"):
+                return 200, {"snapshot_id": "snapshot-1", "item": project_detail("Apache-2.0")}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(handler),
+        )
+        output = provider.search_projects(
+            {
+                "query": "RAG",
+                "constraints": [
+                    {"id": "docker", "value": True, "polarity": "required"},
+                    {"id": "web_ui", "value": True, "polarity": "required"},
+                ],
+                "locale": "en",
+            }
+        )
+
+        self.assertEqual(output.data["projects"], [])
+        self.assertEqual(output.data["result_kind"], "near_matches")
+        blockers = output.data["near_matches"][0]["blocking_constraints"]
+        self.assertEqual(blockers, [{"id": "web_ui", "status": "unknown"}])
+
+    def test_same_snapshot_field_mismatch_is_not_promoted(self) -> None:
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/projects"):
+                return 200, {
+                    "snapshot_id": "snapshot-1",
+                    "items": [{**project_card(), "stars": 999}],
+                }
+            if path.endswith("/projects/sample"):
+                item = project_detail("Apache-2.0")
+                item["stars"] = 123
+                return 200, {"snapshot_id": "snapshot-1", "item": item}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(handler),
+        )
+        output = provider.get_project_facts({"project_id": "owner/sample", "locale": "en"})
+
+        self.assertNotIn("stars", output.data["project"])
+        self.assertEqual(output.data["snapshot_consistency"], "partial")
+        self.assertEqual(output.data["snapshot_mismatches"]["stars"], {"listing": 999, "detail": 123})
+        self.assertFalse(any(fact.field == "stars" for fact in output.verified_facts))
+        self.assertIn("SNAPSHOT_FIELD_MISMATCH", {risk.code for risk in output.risks})
+
+    def test_comparison_matrix_uses_criterion_specific_evidence_states(self) -> None:
+        cards = {
+            "owner/sample": project_card(),
+            "owner/other": {
+                "id": "other",
+                "owner": "owner",
+                "repo": "other",
+                "full_name": "owner/other",
+            },
+        }
+
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/projects"):
+                requested = str(query.get("q") or "")
+                return 200, {"snapshot_id": "snapshot-1", "items": [cards[requested]]}
+            if path.endswith("/projects/sample"):
+                return 200, {"snapshot_id": "snapshot-1", "item": project_detail("Apache-2.0")}
+            if path.endswith("/projects/other"):
+                item = project_detail("MIT")
+                item.update({"full_name": "owner/other", "repo": "other", "name": "Other"})
+                return 200, {"snapshot_id": "snapshot-1", "item": item}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider(
+            "https://example.test",
+            transport=RouterTransport(handler),
+        )
+        output = provider.compare_projects(
+            {
+                "project_ids": ["owner/sample", "owner/other"],
+                "criteria": ["Docker", "Web UI", "License", "Enterprise fit"],
+                "context": {"use_case": "internal knowledge base"},
+                "locale": "en",
+            }
+        )
+
+        row = output.data["comparison_matrix"]["owner/sample"]
+        self.assertEqual(row["Docker"]["status"], "verified-match")
+        self.assertEqual(row["Web UI"]["status"], "unknown")
+        self.assertEqual(row["License"]["status"], "verified-match")
+        self.assertEqual(row["Enterprise fit"]["status"], "unknown")
+        self.assertTrue(row["Docker"]["evidence"])
+        self.assertEqual(output.data["context"], {"use_case": "internal knowledge base"})
+
     def test_unknown_license_sentinel_is_not_promoted_to_verified_fact(self) -> None:
         provider = AIWorkstationHttpProvider(
             "https://example.test",
@@ -158,6 +367,7 @@ class StrictHttpProviderTests(unittest.TestCase):
         output = provider.get_license_evidence({"project_id": "owner/sample", "locale": "en"})
 
         self.assertIsNone(output.data["license"])
+        self.assertEqual(output.data["observed_license_label"], "NOASSERTION")
         self.assertEqual(output.data["evidence_status"], "unknown")
         self.assertFalse(output.verified_facts)
         self.assertTrue(any("License evidence" in value for value in output.unknowns))
@@ -212,7 +422,7 @@ class StrictHttpProviderTests(unittest.TestCase):
             provider.get_project_facts({"project_id": "owner/sample", "locale": "en"})
         self.assertIn("redirect", context.exception.message.lower())
 
-    def test_near_match_cannot_coexist_with_formal_recommendation(self) -> None:
+    def test_same_project_cannot_be_formal_and_near_match(self) -> None:
         same_project = project_card()
 
         def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):

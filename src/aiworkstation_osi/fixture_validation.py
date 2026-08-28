@@ -117,15 +117,24 @@ def _validate_near_matches(
         if (
             not isinstance(blockers, Sequence)
             or isinstance(blockers, (str, bytes, bytearray))
-            or len(blockers) != 1
+            or not 1 <= len(blockers) <= 12
         ):
-            errors.append(f"{scenario}: near match {project_id or index} must have exactly one blocker")
+            errors.append(f"{scenario}: near match {project_id or index} must have between one and twelve blockers")
             continue
-        blocker = blockers[0]
-        if not isinstance(blocker, Mapping) or blocker.get("status") not in {"conflict", "unverified"}:
-            errors.append(f"{scenario}: near-match blocker is invalid for {project_id or index}")
-    if formal_ids and near_ids:
-        errors.append(f"{scenario}: formal recommendations and near matches coexist")
+        for blocker in blockers:
+            if not isinstance(blocker, Mapping) or blocker.get("status") not in {
+                "conflict",
+                "unverified",
+                "verified-conflict",
+                "partial",
+                "unknown",
+            }:
+                errors.append(f"{scenario}: near-match blocker is invalid for {project_id or index}")
+    overlap = formal_ids.intersection(near_ids)
+    if overlap:
+        errors.append(
+            f"{scenario}: projects appear as both formal and near matches: {sorted(overlap)}"
+        )
 
 
 def validate_contract_directory(directory: Path) -> dict[str, Any]:

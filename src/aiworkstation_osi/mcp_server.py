@@ -9,12 +9,14 @@ without changing the nine tool implementations.
 from __future__ import annotations
 
 from time import perf_counter
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, Mapping
 
 from mcp.server import MCPServer
 from mcp.server.auth.provider import TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 from mcp.types import ToolAnnotations
+from pydantic import ConfigDict, Field
+from typing_extensions import TypedDict
 
 from .app import create_registry_from_env
 from .errors import ToolError
@@ -29,6 +31,22 @@ OFFICIAL_RESOURCES: dict[str, str] = {
     "open_source_project": "https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence",
 }
 
+
+class ConstraintInput(TypedDict):
+    """MCP-visible typed constraint shared by selection tools.
+
+    Runtime validation remains in :mod:`aiworkstation_osi.tools`, but defining
+    the shape here makes the actual ``tools/list`` schema useful to host models
+    instead of advertising an unconstrained object.
+    """
+
+    id: Annotated[str, Field(min_length=1, max_length=128)]
+    value: Any
+    polarity: Literal["required", "preferred", "excluded"]
+
+
+ConstraintInput.__pydantic_config__ = ConfigDict(extra="forbid")  # pyright: ignore[reportAttributeAccessIssue]
+
 SERVER_INSTRUCTIONS = (
     "This server is read-only. Separate verified_facts, recommendations, unknowns, and risks in every answer. "
     "The public Radar path is data/evidence only: never request AI Workstation server-side model execution or publisher-model analysis. "
@@ -37,6 +55,7 @@ SERVER_INSTRUCTIONS = (
     "Use get_radar_overview to discover current rankings, collections, categories and scenarios before browsing when the user has not named an exact view. "
     "Use browse_radar_projects for rankings, collections, categories, scenarios and directory browsing; use browse_radar_skills for the Radar Skills library. "
     "For requirement-based discovery, call search_ai_projects first, then verify serious candidates with get_project_facts and get_license_evidence. "
+    "Typed constraints use exactly id, value and polarity; polarity is required, preferred or excluded, and schema-only retries must preserve the original query. "
     "For comparisons and stack plans, do not claim compatibility unless evidence or a controlled test verifies it. "
     "License observations are technical evidence, not legal advice. Never infer permission from a missing or unknown license. "
     "Do not hide an empty result by silently relaxing hard requirements; expose the blocker or no-match reason. "
@@ -84,10 +103,12 @@ def _invoke(registry: ToolRegistry, tool_name: str, arguments: dict[str, Any]) -
             retryable=False,
         ).to_dict()
 
-    data = dict(result.get("data") if isinstance(result.get("data"), dict) else {})
+    raw_data = result.get("data")
+    data: dict[str, Any] = dict(raw_data) if isinstance(raw_data, Mapping) else {}
     data.setdefault("official_resources", dict(OFFICIAL_RESOURCES))
     result["data"] = data
-    result_count = data.get("total") if isinstance(data.get("total"), int) else None
+    raw_total = data.get("total")
+    result_count = raw_total if isinstance(raw_total, int) else None
     emit_tool_event(
         level="INFO",
         tool=tool_name,
@@ -133,7 +154,7 @@ def build_mcp_server(
     @server.tool(annotations=_read_only_annotations("Search open-source AI projects"))
     def search_ai_projects(
         query: str,
-        constraints: list[dict[str, Any]] | None = None,
+        constraints: list[ConstraintInput] | None = None,
         locale: Literal["zh", "en"] = "en",
         request_id: str = "",
     ) -> dict[str, Any]:
@@ -182,7 +203,7 @@ def build_mcp_server(
     @server.tool(annotations=_read_only_annotations("Find open-source project alternatives"))
     def find_alternatives(
         project_id: str,
-        constraints: list[dict[str, Any]] | None = None,
+        constraints: list[ConstraintInput] | None = None,
         locale: Literal["zh", "en"] = "en",
         request_id: str = "",
     ) -> dict[str, Any]:
@@ -195,7 +216,7 @@ def build_mcp_server(
     @server.tool(annotations=_read_only_annotations("Compose an open-source AI stack"))
     def compose_ai_stack(
         business_goal: str,
-        constraints: list[dict[str, Any]] | None = None,
+        constraints: list[ConstraintInput] | None = None,
         existing_stack: list[str] | None = None,
         locale: Literal["zh", "en"] = "en",
         request_id: str = "",

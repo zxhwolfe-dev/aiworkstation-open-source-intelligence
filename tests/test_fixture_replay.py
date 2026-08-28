@@ -11,7 +11,10 @@ from aiworkstation_osi.contract_capture import (
     FIXTURE_SCHEMA_VERSION,
     REMOVED_KEYS,
 )
-from aiworkstation_osi.fixture_replay import FixtureReplayTransport, replay_contract_directory
+from aiworkstation_osi.fixture_replay import (
+    FixtureReplayTransport,
+    replay_contract_directory,
+)
 
 
 def project() -> dict[str, Any]:
@@ -68,7 +71,10 @@ def write_replay_directory(root: Path) -> None:
                                     "source_label": "README",
                                     "source_path": "README.md",
                                     "section_heading": "Deployment",
-                                    "excerpt": "Self-host with Docker.",
+                                    "excerpt": (
+                                        "Self-host with Docker, open http://localhost:8080 in a browser, "
+                                        "and configure the visual workflow with low-code controls."
+                                    ),
                                 },
                                 {
                                     "source_label": "License",
@@ -134,6 +140,8 @@ class FixtureReplayTests(unittest.TestCase):
         self.assertTrue(by_id["license-boundary"]["ok"])
         self.assertEqual(by_id["license-boundary"]["details"]["license"], "Apache-2.0")
         self.assertTrue(by_id["selector-honesty"]["ok"])
+        self.assertTrue(by_id["selector-formal-hard-requirements"]["ok"])
+        self.assertTrue(by_id["selector-near-match-blockers"]["ok"])
         self.assertTrue(by_id["no-match-replay"]["ok"])
         formal_paths = {call["path"] for call in report["request_summary"]["formal_calls"]}
         self.assertIn("/api/v1/ai/githubai/projects", formal_paths)

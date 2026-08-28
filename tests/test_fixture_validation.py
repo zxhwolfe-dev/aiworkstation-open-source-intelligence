@@ -140,7 +140,7 @@ class FixtureValidationTests(unittest.TestCase):
         self.assertEqual(report["summary"]["warnings"], 1)
         self.assertIn("no direct snapshot identity", report["warnings"][0])
 
-    def test_formal_and_near_match_cannot_coexist(self) -> None:
+    def test_distinct_formal_and_near_matches_can_coexist(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             write_valid_directory(root)
@@ -161,8 +161,29 @@ class FixtureValidationTests(unittest.TestCase):
             path.write_text(json.dumps(payload), encoding="utf-8")
             report = validate_contract_directory(root)
 
+        self.assertTrue(report["ok"])
+
+    def test_same_project_cannot_be_formal_and_near_match(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write_valid_directory(root)
+            path = root / "selector-formal.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["payload"]["near_matches"] = [
+                {
+                    "status": "near_match",
+                    "project": project(),
+                    "blocking_constraints": [
+                        {"id": "web_ui", "status": "unknown"},
+                        {"id": "license", "status": "partial"},
+                    ],
+                }
+            ]
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            report = validate_contract_directory(root)
+
         self.assertFalse(report["ok"])
-        self.assertTrue(any("coexist" in value for value in report["errors"]))
+        self.assertTrue(any("both formal and near" in value for value in report["errors"]))
 
 
 if __name__ == "__main__":

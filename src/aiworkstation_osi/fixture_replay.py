@@ -10,12 +10,13 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, Sequence, cast
 
 from .contracts import utc_now_iso
 from .fixture_validation import validate_contract_directory
 from .http_provider import PUBLIC_API_PREFIX, JsonResponse
 from .probe import evaluate_probe
+from .providers import ProjectIntelligenceProvider
 from .selector_task_transport import SelectorTaskJsonTransport
 from .strict_http_provider import AIWorkstationHttpProvider
 from .tools import ToolRegistry
@@ -126,9 +127,9 @@ class FixtureReplayTransport:
         else:
             raise ValueError(f"fixture transport has no response for {method} {path}")
 
-        payload = fixture.get("payload") if fixture else None
+        fixture_payload = fixture.get("payload") if fixture else None
         fixture_headers = fixture.get("headers") if fixture else None
-        if not isinstance(payload, Mapping) or not isinstance(fixture_headers, Mapping):
+        if not isinstance(fixture_payload, Mapping) or not isinstance(fixture_headers, Mapping):
             raise ValueError("fixture response is missing payload or headers")
         headers = fixture_headers
         observed_at = str(fixture.get("observed_at") or utc_now_iso())
@@ -136,7 +137,7 @@ class FixtureReplayTransport:
         return JsonResponse(
             status=int(fixture.get("status") or 0),
             headers={str(key).lower(): str(value) for key, value in headers.items()},
-            payload=dict(payload),
+            payload=dict(fixture_payload),
             url=f"fixture://{self.directory.name}/{scenario}",
             observed_at=observed_at,
         )
@@ -162,10 +163,13 @@ def replay_contract_directory(directory: Path) -> dict[str, Any]:
 
     formal_transport = FixtureReplayTransport(root, selector_scenario="formal")
     formal_registry = ToolRegistry(
-        AIWorkstationHttpProvider(
-            "https://fixture.invalid",
-            transport=SelectorTaskJsonTransport(formal_transport, poll_interval=0),
-            hydrate_limit=3,
+        cast(
+            ProjectIntelligenceProvider,
+            AIWorkstationHttpProvider(
+                "https://fixture.invalid",
+                transport=SelectorTaskJsonTransport(formal_transport, poll_interval=0),
+                hydrate_limit=3,
+            ),
         )
     )
     facts = formal_registry.invoke(
@@ -180,7 +184,12 @@ def replay_contract_directory(directory: Path) -> dict[str, Any]:
         "search_ai_projects",
         {
             "query": "Replay the captured formal selector scenario.",
-            "constraints": [],
+            "constraints": [
+                {"id": "self_hosted", "value": True, "polarity": "required"},
+                {"id": "docker", "value": True, "polarity": "required"},
+                {"id": "web_ui", "value": True, "polarity": "required"},
+                {"id": "low_code", "value": True, "polarity": "preferred"},
+            ],
             "locale": locale,
             "request_id": "replay-formal",
         },
@@ -189,10 +198,13 @@ def replay_contract_directory(directory: Path) -> dict[str, Any]:
 
     no_match_transport = FixtureReplayTransport(root, selector_scenario="no-match")
     no_match_registry = ToolRegistry(
-        AIWorkstationHttpProvider(
-            "https://fixture.invalid",
-            transport=SelectorTaskJsonTransport(no_match_transport, poll_interval=0),
-            hydrate_limit=3,
+        cast(
+            ProjectIntelligenceProvider,
+            AIWorkstationHttpProvider(
+                "https://fixture.invalid",
+                transport=SelectorTaskJsonTransport(no_match_transport, poll_interval=0),
+                hydrate_limit=3,
+            ),
         )
     )
     no_match = no_match_registry.invoke(
@@ -204,7 +216,10 @@ def replay_contract_directory(directory: Path) -> dict[str, Any]:
             "request_id": "replay-no-match",
         },
     ).to_dict()
-    no_match_data = no_match.get("data") if isinstance(no_match.get("data"), Mapping) else {}
+    raw_no_match_data = no_match.get("data")
+    no_match_data: Mapping[str, Any] = (
+        raw_no_match_data if isinstance(raw_no_match_data, Mapping) else {}
+    )
     no_match_ok = int(no_match_data.get("total") or 0) == 0 and bool(
         str(no_match_data.get("no_match_reason") or "").strip()
     )

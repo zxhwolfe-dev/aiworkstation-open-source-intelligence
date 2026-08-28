@@ -53,6 +53,23 @@ class MCPServerTests(unittest.TestCase):
                         self.assertIs(tool.annotations.idempotent_hint, True)
                         self.assertIs(tool.annotations.open_world_hint, True)
 
+                search_schema = next(
+                    tool.input_schema
+                    for tool in listed.tools
+                    if tool.name == "search_ai_projects"
+                )
+                constraint_ref = search_schema["properties"]["constraints"]["anyOf"][0]["items"]["$ref"]
+                constraint_schema = search_schema["$defs"][constraint_ref.rsplit("/", 1)[-1]]
+                self.assertFalse(constraint_schema["additionalProperties"])
+                self.assertEqual(
+                    constraint_schema["properties"]["polarity"]["enum"],
+                    ["required", "preferred", "excluded"],
+                )
+                self.assertEqual(
+                    set(constraint_schema["required"]),
+                    {"id", "value", "polarity"},
+                )
+
                 result = await client.call_tool(
                     "browse_radar_projects",
                     {"ranking": "daily", "limit": 2, "locale": "en"},

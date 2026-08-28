@@ -104,6 +104,7 @@ class FullRadarHttpProvider(AIWorkstationHttpProvider):
             timeout=timeout,
             hydrate_limit=hydrate_limit,
         )
+        self.directory_fallback_enabled = True
 
     def get_radar_overview(self, request: Mapping[str, Any]) -> ProviderOutput:
         locale = str(request.get("locale") or "en")

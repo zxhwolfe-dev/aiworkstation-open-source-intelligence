@@ -201,7 +201,8 @@ class HttpProviderTests(unittest.TestCase):
         self.assertEqual(seen["filters"], {"deployment": "local"})
         self.assertIn("local", seen["query"])
         self.assertIn("web UI", seen["query"])
-        self.assertNotIn("Docker", seen["query"])
+        self.assertIn("Preferred constraints: Docker", seen["query"])
+        self.assertIn("no-code", seen["query"])
 
     def test_multiple_required_constraints_are_order_independent(self) -> None:
         bodies: list[dict[str, Any]] = []
@@ -222,17 +223,42 @@ class HttpProviderTests(unittest.TestCase):
             self.assertIn("self-hosted/local", query)
             self.assertIn("docker", query)
             self.assertIn("web ui", query)
-            self.assertNotIn("no-code", query)
+            self.assertIn("preferred constraints: no-code", query)
         self.assertEqual(
             bodies[0]["query"].lower().split("\n", 1)[1],
             bodies[1]["query"].lower().split("\n", 1)[1],
         )
 
+    def test_natural_constraint_aliases_are_canonicalized_and_preferences_preserved(self) -> None:
+        seen: dict[str, Any] = {}
+
+        def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
+            if path.endswith("/selector"):
+                seen.update(body)
+                return 200, {"evidence_status": "available", "items": [], "no_match_reason": "No match."}
+            raise AssertionError((method, path, query, body))
+
+        provider = AIWorkstationHttpProvider("https://example.test", transport=RouterTransport(handler))
+        provider.search_projects(
+            {
+                "query": "Enterprise RAG",
+                "constraints": [
+                    {"id": "private_deployment", "value": True, "polarity": "required"},
+                    {"id": "low-code", "value": True, "polarity": "preferred"},
+                ],
+                "locale": "en",
+            }
+        )
+
+        self.assertEqual(seen["filters"], {"deployment": "local"})
+        self.assertIn("self-hosted/local", seen["query"])
+        self.assertIn("Preferred constraints: low-code/visual workflow", seen["query"])
+
     def test_unsupported_required_constraint_fails_explicitly(self) -> None:
         provider = AIWorkstationHttpProvider("https://example.test", transport=RouterTransport(lambda *args: (200, {})))
         with self.assertRaises(UpstreamContractError) as raised:
-            provider.search_projects({"query": "RAG", "constraints": [{"id": "cloud_only", "value": True, "polarity": "required"}], "locale": "en"})
-        self.assertIn("cloud_only", raised.exception.details["unsupported_constraints"])
+            provider.search_projects({"query": "RAG", "constraints": [{"id": "quantum_only", "value": True, "polarity": "required"}], "locale": "en"})
+        self.assertIn("quantum_only", raised.exception.details["unsupported_constraints"])
 
     def test_partial_selector_requires_public_notice(self) -> None:
         def handler(method: str, path: str, query: Mapping[str, Any], body: Mapping[str, Any]):
