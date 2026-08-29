@@ -2,9 +2,13 @@
 
 **一个 Skill，9 个实时只读 Radar 工具；做开源 AI 研究、对比和选型，不再额外调用一遍 AI Workstation 服务器大模型。**
 
-[English](README.md) · [AI Workstation](https://aiworkstation.cn/) · [AI 开源项目雷达](https://aiworkstation.cn/githubai/) · [快速开始](docs/QUICKSTART.md)
+[English](README.md) · [产品页](https://aiworkstation.cn/ai-open-source-intelligence/) · [AI 开源项目雷达](https://aiworkstation.cn/githubai/) · [快速开始](docs/QUICKSTART.md)
 
 AI Open Source Intelligence 是 **AI Open Source Radar / AI 开源项目雷达** 的 Skills + MCP 产品层。
+
+[![AI 开源项目雷达生产环境首页，展示榜单、项目卡和 AI Open Source Intelligence 产品入口](https://raw.githubusercontent.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/main/assets/radar-home-zh.png)](https://aiworkstation.cn/githubai/)
+
+<p align="center"><sub>生产环境实拍于 2026-08-29；榜单与项目数据会随 Radar 快照更新。</sub></p>
 
 ## 产品形态
 

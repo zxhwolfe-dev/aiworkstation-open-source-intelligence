@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import re
+import struct
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -89,6 +91,27 @@ class CurrentDocumentationTests(unittest.TestCase):
             "Scan Tools",
         ):
             self.assertIn(expected, submission)
+
+    def test_bilingual_readmes_use_dated_production_radar_screenshots(self) -> None:
+        expected = {
+            "radar-home-en.png": "61f2687d464c2bab02c7d8aa15cdbef4ae1cee255f4785daaa5a7fb093f8ff9a",
+            "radar-home-zh.png": "1fba8080aac6671a896b469f1ee071fc8ea6a5ae0479bce58c6e91f510ba61bd",
+        }
+        readmes = {
+            "README.md": ("assets/radar-home-en.png", "captured 2026-08-29"),
+            "README.zh-CN.md": ("assets/radar-home-zh.png", "实拍于 2026-08-29"),
+        }
+
+        for relative, (asset, dated_copy) in readmes.items():
+            content = (self.ROOT / relative).read_text(encoding="utf-8")
+            self.assertIn(asset, content)
+            self.assertIn(dated_copy, content)
+
+        for filename, sha256 in expected.items():
+            data = (self.ROOT / "assets" / filename).read_bytes()
+            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertEqual(struct.unpack(">II", data[16:24]), (1280, 640))
+            self.assertEqual(hashlib.sha256(data).hexdigest(), sha256)
 
     def test_publishing_history_uses_exact_production_identity_and_ci_matrix(self) -> None:
         publishing = (self.ROOT / "docs/GITHUB-PUBLISHING.md").read_text(encoding="utf-8")

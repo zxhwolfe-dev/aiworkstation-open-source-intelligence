@@ -13,7 +13,7 @@ Evidence-backed research, comparison, license verification, and stack planning f
 **Website**
 
 ```text
-https://aiworkstation.cn/githubai/
+https://useaistation.com/ai-open-source-intelligence/
 ```
 
 ## Topics
@@ -67,6 +67,15 @@ The reviewed candidate is [`assets/social-preview.png`](../assets/social-preview
 It is committed for review but must still be uploaded manually in repository
 Settings → General → Social preview. Uploading it is separate from publishing
 the immutable `v0.3.0` archive or the current `v0.3.3` package/runtime.
+
+The social preview remains branded launch artwork. The product proof shown in
+the bilingual READMEs uses real production captures instead:
+
+- [`assets/radar-home-en.png`](../assets/radar-home-en.png)
+- [`assets/radar-home-zh.png`](../assets/radar-home-zh.png)
+
+Those screenshots were captured on 2026-08-29 and are explicitly labeled as
+time-bound because rankings and project cards change with Radar snapshots.
 
 ## README language surface
 

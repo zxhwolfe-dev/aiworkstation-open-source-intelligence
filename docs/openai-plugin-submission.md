@@ -34,7 +34,7 @@ Developer Tools
 
 **Website**
 
-https://aiworkstation.cn/githubai/
+https://useaistation.com/ai-open-source-intelligence/
 
 **AI Workstation**
 
@@ -89,7 +89,10 @@ Contents: one uploaded Skill + scanned nine-tool MCP server
 
 Because this release has no custom UI, do not upload UI screenshots. The
 reviewed square logo is `assets/plugin-icon.svg`; `assets/social-preview.png`
-is repository launch artwork, not a plugin UI screenshot.
+is repository launch artwork, not a plugin UI screenshot. The real Radar
+captures in `assets/radar-home-en.png` and `assets/radar-home-zh.png` document
+the public website in the repository README; they are not custom MCP App UI and
+must not be submitted as such.
 
 Do not submit an existing integration reference. The portal must scan the
 production MCP URL as a new MCP-backed plugin submission. If domain verification

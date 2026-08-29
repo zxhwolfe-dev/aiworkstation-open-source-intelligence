@@ -2,9 +2,13 @@
 
 **One Skill. Nine live read-only Radar tools. Evidence-backed open-source AI research without a second server-side model call.**
 
-[简体中文](README.zh-CN.md) · [AI Workstation](https://aiworkstation.cn/) · [AI Open Source Radar](https://aiworkstation.cn/githubai/) · [Quickstart](docs/QUICKSTART.md)
+[简体中文](README.zh-CN.md) · [Product page](https://useaistation.com/ai-open-source-intelligence/) · [AI Open Source Radar](https://useaistation.com/githubai/) · [Quickstart](docs/QUICKSTART.md)
 
 AI Open Source Intelligence is the Skills/MCP product layer for **AI Open Source Radar**.
+
+[![AI Open Source Radar production homepage showing rankings, project cards, and the AI Open Source Intelligence product entry](https://raw.githubusercontent.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/main/assets/radar-home-en.png)](https://useaistation.com/githubai/)
+
+<p align="center"><sub>Production screenshot captured 2026-08-29. Rankings and project data update with Radar snapshots.</sub></p>
 
 ## Product shape
 

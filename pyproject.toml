@@ -31,7 +31,7 @@ classifiers = [
 dependencies = ["jsonschema>=4.23,<5"]
 
 [project.urls]
-Homepage = "https://aiworkstation.cn/githubai/"
+Homepage = "https://useaistation.com/ai-open-source-intelligence/"
 Repository = "https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence"
 Documentation = "https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/blob/main/docs/QUICKSTART.md"
 Issues = "https://github.com/zxhwolfe-dev/aiworkstation-open-source-intelligence/issues"
